@@ -273,6 +273,9 @@ namespace MarineTransport.Api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("ShipStatus")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ShipType")
                         .HasColumnType("INTEGER");
 

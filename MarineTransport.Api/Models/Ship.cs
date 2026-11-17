@@ -12,6 +12,8 @@ public class Ship
 
     public ShipType ShipType { get; set; }
 
+    public ShipStatus ShipStatus { get; set; }
+
     public decimal CargoCapacity { get; set; }
 
     public int PassengerCapacity { get; set; }
