@@ -1,0 +1,6 @@
+@MarineTransport.Voyages_HostAddress = http://localhost:5007
+
+GET {{MarineTransport.Voyages_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

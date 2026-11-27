@@ -1,4 +1,7 @@
 <Solution>
   <Project Path="MarineTransport.Api/MarineTransport.Api.csproj" />
+  <Project Path="MarineTransport.Composite/MarineTransport.Composite.csproj" />
+  <Project Path="MarineTransport.ReferenceData/MarineTransport.ReferenceData.csproj" />
   <Project Path="MarineTransport.Tests/MarineTransport.Tests.csproj" />
+  <Project Path="MarineTransport.Voyages/MarineTransport.Voyages.csproj" />
 </Solution>

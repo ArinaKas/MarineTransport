@@ -1,0 +1,6 @@
+@MarineTransport.ReferenceData_HostAddress = http://localhost:5269
+
+GET {{MarineTransport.ReferenceData_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
