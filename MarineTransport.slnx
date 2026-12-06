@@ -2,6 +2,9 @@
   <Project Path="MarineTransport.Api/MarineTransport.Api.csproj" />
   <Project Path="MarineTransport.Composite/MarineTransport.Composite.csproj" />
   <Project Path="MarineTransport.ReferenceData/MarineTransport.ReferenceData.csproj" />
+  <Project Path="MarineTransport.Tdd.Demo/MarineTransport.Tdd.Demo.csproj" />
+  <Project Path="MarineTransport.Tdd.Tests/MarineTransport.Tdd.Tests.csproj" />
+  <Project Path="MarineTransport.Tdd/MarineTransport.Tdd.csproj" />
   <Project Path="MarineTransport.Tests/MarineTransport.Tests.csproj" />
   <Project Path="MarineTransport.Voyages/MarineTransport.Voyages.csproj" />
 </Solution>

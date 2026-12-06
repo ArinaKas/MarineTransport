@@ -1,0 +1,13 @@
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\bin\Debug\net10.0\MarineTransport.Tdd.deps.json
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\bin\Debug\net10.0\MarineTransport.Tdd.dll
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\bin\Debug\net10.0\MarineTransport.Tdd.pdb
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\obj\Debug\net10.0\MarineTransport.Tdd.csproj.AssemblyReference.cache
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\obj\Debug\net10.0\MarineTransport.Tdd.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\obj\Debug\net10.0\MarineTransport.Tdd.AssemblyInfoInputs.cache
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\obj\Debug\net10.0\MarineTransport.Tdd.AssemblyInfo.cs
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\obj\Debug\net10.0\MarineTransport.Tdd.csproj.CoreCompileInputs.cache
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\obj\Debug\net10.0\MarineTransport.Tdd.sourcelink.json
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\obj\Debug\net10.0\MarineTransport.Tdd.dll
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\obj\Debug\net10.0\refint\MarineTransport.Tdd.dll
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\obj\Debug\net10.0\MarineTransport.Tdd.pdb
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\obj\Debug\net10.0\ref\MarineTransport.Tdd.dll
