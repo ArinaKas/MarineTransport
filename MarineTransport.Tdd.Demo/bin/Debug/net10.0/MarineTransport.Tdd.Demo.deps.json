@@ -9,10 +9,22 @@
       "MarineTransport.Tdd.Demo/1.0.0": {
         "dependencies": {
           "MarineTransport.Tdd": "1.0.0",
-          "Microsoft.Extensions.Logging.Console": "11.0.0"
+          "Microsoft.Extensions.Logging.Console": "11.0.0",
+          "System.Text.Json": "11.0.1"
         },
         "runtime": {
           "MarineTransport.Tdd.Demo.dll": {}
+        }
+      },
+      "log4net/3.6.0": {
+        "dependencies": {
+          "System.Configuration.ConfigurationManager": "4.5.0"
+        },
+        "runtime": {
+          "lib/netstandard2.0/log4net.dll": {
+            "assemblyVersion": "3.6.0.0",
+            "fileVersion": "3.6.0.0"
+          }
         }
       },
       "Microsoft.Extensions.Configuration/11.0.0": {
@@ -119,7 +131,7 @@
           "Microsoft.Extensions.Logging.Abstractions": "11.0.0",
           "Microsoft.Extensions.Logging.Configuration": "11.0.0",
           "Microsoft.Extensions.Options": "11.0.0",
-          "System.Text.Json": "11.0.0"
+          "System.Text.Json": "11.0.1"
         },
         "runtime": {
           "lib/net10.0/Microsoft.Extensions.Logging.Console.dll": {
@@ -163,6 +175,18 @@
           }
         }
       },
+      "System.Configuration.ConfigurationManager/4.5.0": {
+        "dependencies": {
+          "System.Security.Cryptography.ProtectedData": "4.5.0",
+          "System.Security.Permissions": "4.5.0"
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Configuration.ConfigurationManager.dll": {
+            "assemblyVersion": "4.0.1.0",
+            "fileVersion": "4.6.26515.6"
+          }
+        }
+      },
       "System.Diagnostics.DiagnosticSource/11.0.0": {
         "runtime": {
           "lib/net10.0/System.Diagnostics.DiagnosticSource.dll": {
@@ -171,19 +195,43 @@
           }
         }
       },
-      "System.IO.Pipelines/11.0.0": {
+      "System.IO.Pipelines/11.0.1": {
         "runtime": {
           "lib/net10.0/System.IO.Pipelines.dll": {
             "assemblyVersion": "11.0.0.0",
-            "fileVersion": "11.0.26.53018"
+            "fileVersion": "11.0.126.57004"
           }
         }
       },
-      "System.Text.Encodings.Web/11.0.0": {
+      "System.Security.Cryptography.ProtectedData/4.5.0": {
+        "runtime": {
+          "lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll": {
+            "assemblyVersion": "4.0.3.0",
+            "fileVersion": "4.6.26515.6"
+          }
+        },
+        "runtimeTargets": {
+          "runtimes/win/lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll": {
+            "rid": "win",
+            "assetType": "runtime",
+            "assemblyVersion": "4.0.3.0",
+            "fileVersion": "4.6.26515.6"
+          }
+        }
+      },
+      "System.Security.Permissions/4.5.0": {
+        "runtime": {
+          "lib/netstandard2.0/System.Security.Permissions.dll": {
+            "assemblyVersion": "4.0.1.0",
+            "fileVersion": "4.6.26515.6"
+          }
+        }
+      },
+      "System.Text.Encodings.Web/11.0.1": {
         "runtime": {
           "lib/net10.0/System.Text.Encodings.Web.dll": {
             "assemblyVersion": "11.0.0.0",
-            "fileVersion": "11.0.26.53018"
+            "fileVersion": "11.0.126.57004"
           }
         },
         "runtimeTargets": {
@@ -191,25 +239,26 @@
             "rid": "browser",
             "assetType": "runtime",
             "assemblyVersion": "11.0.0.0",
-            "fileVersion": "11.0.26.53018"
+            "fileVersion": "11.0.126.57004"
           }
         }
       },
-      "System.Text.Json/11.0.0": {
+      "System.Text.Json/11.0.1": {
         "dependencies": {
-          "System.IO.Pipelines": "11.0.0",
-          "System.Text.Encodings.Web": "11.0.0"
+          "System.IO.Pipelines": "11.0.1",
+          "System.Text.Encodings.Web": "11.0.1"
         },
         "runtime": {
           "lib/net10.0/System.Text.Json.dll": {
             "assemblyVersion": "11.0.0.0",
-            "fileVersion": "11.0.26.53018"
+            "fileVersion": "11.0.126.57004"
           }
         }
       },
       "MarineTransport.Tdd/1.0.0": {
         "dependencies": {
-          "Microsoft.Extensions.Logging.Abstractions": "11.0.0"
+          "Microsoft.Extensions.Logging.Abstractions": "11.0.0",
+          "log4net": "3.6.0"
         },
         "runtime": {
           "MarineTransport.Tdd.dll": {
@@ -225,6 +274,13 @@
       "type": "project",
       "serviceable": false,
       "sha512": ""
+    },
+    "log4net/3.6.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-LKkom1WX2wJWe7COrfGvQwaobvLrzxI2ky/IrEFyQlsmj/HGTy284fKiTqb1IusL7zozOgKlzAp56twVMyujBw==",
+      "path": "log4net/3.6.0",
+      "hashPath": "log4net.3.6.0.nupkg.sha512"
     },
     "Microsoft.Extensions.Configuration/11.0.0": {
       "type": "package",
@@ -310,6 +366,13 @@
       "path": "microsoft.extensions.primitives/11.0.0",
       "hashPath": "microsoft.extensions.primitives.11.0.0.nupkg.sha512"
     },
+    "System.Configuration.ConfigurationManager/4.5.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-UIFvaFfuKhLr9u5tWMxmVoDPkFeD+Qv8gUuap4aZgVGYSYMdERck4OhLN/2gulAc0nYTEigWXSJNNWshrmxnng==",
+      "path": "system.configuration.configurationmanager/4.5.0",
+      "hashPath": "system.configuration.configurationmanager.4.5.0.nupkg.sha512"
+    },
     "System.Diagnostics.DiagnosticSource/11.0.0": {
       "type": "package",
       "serviceable": true,
@@ -317,26 +380,40 @@
       "path": "system.diagnostics.diagnosticsource/11.0.0",
       "hashPath": "system.diagnostics.diagnosticsource.11.0.0.nupkg.sha512"
     },
-    "System.IO.Pipelines/11.0.0": {
+    "System.IO.Pipelines/11.0.1": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-F3biHUDT5JWIKhEcZrRjKuYy7XGZOe3GOU2N6rSOQeZBx+Ko/PY7K+VaC3BwD+ofQ9k0MXIhEB7uqJSRkZAkQQ==",
-      "path": "system.io.pipelines/11.0.0",
-      "hashPath": "system.io.pipelines.11.0.0.nupkg.sha512"
+      "sha512": "sha512-feMBVdqRSSusRELiA8eS5GTUUbo3nacQMsqlLteqQ1BLkHoW960jgcW8fSwYr483UWn2QL6cZfpp7FFqmvu1tw==",
+      "path": "system.io.pipelines/11.0.1",
+      "hashPath": "system.io.pipelines.11.0.1.nupkg.sha512"
     },
-    "System.Text.Encodings.Web/11.0.0": {
+    "System.Security.Cryptography.ProtectedData/4.5.0": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-yNdu/KHBHq1rCu0d6TwKWNL1SvomZB4c/S0l4XKF1PX0gOIlPfnGVeBg7sQ3dmgy5e3UA+JGidak3abyBdlYAQ==",
-      "path": "system.text.encodings.web/11.0.0",
-      "hashPath": "system.text.encodings.web.11.0.0.nupkg.sha512"
+      "sha512": "sha512-wLBKzFnDCxP12VL9ANydSYhk59fC4cvOr9ypYQLPnAj48NQIhqnjdD2yhP8yEKyBJEjERWS9DisKL7rX5eU25Q==",
+      "path": "system.security.cryptography.protecteddata/4.5.0",
+      "hashPath": "system.security.cryptography.protecteddata.4.5.0.nupkg.sha512"
     },
-    "System.Text.Json/11.0.0": {
+    "System.Security.Permissions/4.5.0": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-hyLfq7fRYbq8m3ENGqgEYkqxLeLx2xmNMlf6UG1a7RQo9OsTsfm4Ch/E6O+A5vYQ2ThneLUn1CHF644lmH5QhA==",
-      "path": "system.text.json/11.0.0",
-      "hashPath": "system.text.json.11.0.0.nupkg.sha512"
+      "sha512": "sha512-9gdyuARhUR7H+p5CjyUB/zPk7/Xut3wUSP8NJQB6iZr8L3XUXTMdoLeVAg9N4rqF8oIpE7MpdqHdDHQ7XgJe0g==",
+      "path": "system.security.permissions/4.5.0",
+      "hashPath": "system.security.permissions.4.5.0.nupkg.sha512"
+    },
+    "System.Text.Encodings.Web/11.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-v392Ljqdp5GlxJocaEJ+h0md6vf/7aBhSAYki0rMXw4KzZDkhFT6QdVy8njfdrl8T5Xy48GDa0QB0UTgYYzG8g==",
+      "path": "system.text.encodings.web/11.0.1",
+      "hashPath": "system.text.encodings.web.11.0.1.nupkg.sha512"
+    },
+    "System.Text.Json/11.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-kG6MwRvVAzYZyiGYddvC9vqL5FXJva0nGCW69oAsCmWh3zxipvz2QC78o+Z42wH8lSCI4E7vP4Hk9TvhcLmCwA==",
+      "path": "system.text.json/11.0.1",
+      "hashPath": "system.text.json.11.0.1.nupkg.sha512"
     },
     "MarineTransport.Tdd/1.0.0": {
       "type": "project",

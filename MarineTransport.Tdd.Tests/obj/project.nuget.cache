@@ -1,10 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "ZOuj6oJb9W8=",
+  "dgSpecHash": "r8bkqmnpE+0=",
   "success": true,
   "projectFilePath": "C:\\Users\\user\\Documents\\GitHub\\MarineTransport\\MarineTransport.Tdd.Tests\\MarineTransport.Tdd.Tests.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\user\\.nuget\\packages\\coverlet.collector\\6.0.4\\coverlet.collector.6.0.4.nupkg.sha512",
+    "C:\\Users\\user\\.nuget\\packages\\log4net\\3.6.0\\log4net.3.6.0.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\microsoft.applicationinsights\\2.22.0\\microsoft.applicationinsights.2.22.0.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\microsoft.codecoverage\\17.14.0\\microsoft.codecoverage.17.14.0.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\microsoft.extensions.configuration\\11.0.0\\microsoft.extensions.configuration.11.0.0.nupkg.sha512",
@@ -31,10 +32,38 @@
     "C:\\Users\\user\\.nuget\\packages\\nunit\\4.3.2\\nunit.4.3.2.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\nunit.analyzers\\4.7.0\\nunit.analyzers.4.7.0.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\nunit3testadapter\\5.0.0\\nunit3testadapter.5.0.0.nupkg.sha512",
+    "C:\\Users\\user\\.nuget\\packages\\system.configuration.configurationmanager\\4.5.0\\system.configuration.configurationmanager.4.5.0.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\system.diagnostics.diagnosticsource\\11.0.0\\system.diagnostics.diagnosticsource.11.0.0.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\system.io.pipelines\\11.0.0\\system.io.pipelines.11.0.0.nupkg.sha512",
+    "C:\\Users\\user\\.nuget\\packages\\system.security.cryptography.protecteddata\\4.5.0\\system.security.cryptography.protecteddata.4.5.0.nupkg.sha512",
+    "C:\\Users\\user\\.nuget\\packages\\system.security.permissions\\4.5.0\\system.security.permissions.4.5.0.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\system.text.encodings.web\\11.0.0\\system.text.encodings.web.11.0.0.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\system.text.json\\11.0.0\\system.text.json.11.0.0.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "У пакета \"System.Text.Json\" 11.0.0 есть известная уязвимость https://github.com/advisories/GHSA-jhxf-6qff-p2jg (уровень серьезности: высокий)",
+      "projectPath": "C:\\Users\\user\\Documents\\GitHub\\MarineTransport\\MarineTransport.Tdd.Tests\\MarineTransport.Tdd.Tests.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\user\\Documents\\GitHub\\MarineTransport\\MarineTransport.Tdd.Tests\\MarineTransport.Tdd.Tests.csproj",
+      "libraryId": "System.Text.Json",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "У пакета \"System.Text.Json\" 11.0.0 есть известная уязвимость https://github.com/advisories/GHSA-mr7c-36pq-2g89 (уровень серьезности: высокий)",
+      "projectPath": "C:\\Users\\user\\Documents\\GitHub\\MarineTransport\\MarineTransport.Tdd.Tests\\MarineTransport.Tdd.Tests.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\user\\Documents\\GitHub\\MarineTransport\\MarineTransport.Tdd.Tests\\MarineTransport.Tdd.Tests.csproj",
+      "libraryId": "System.Text.Json",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
 }

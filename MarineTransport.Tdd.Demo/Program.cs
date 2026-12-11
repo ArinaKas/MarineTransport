@@ -1,7 +1,44 @@
-﻿
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using MarineTransport.Tdd.Models;
 using MarineTransport.Tdd.Services;
+
+using System.Reflection;
+using log4net;
+using log4net.Config;
+
+// Создаём папку для файлов логирования.
+string logDirectory = Path.Combine(
+    AppContext.BaseDirectory,
+    "logs"
+);
+
+Directory.CreateDirectory(logDirectory);
+
+// Передаём путь к папке в конфигурацию log4net.
+GlobalContext.Properties["LogDirectory"] = logDirectory;
+
+// Загружаем конфигурацию log4net.
+var logRepository = LogManager.GetRepository(
+    Assembly.GetEntryAssembly()
+);
+
+XmlConfigurator.Configure(
+    logRepository,
+    new FileInfo(
+        Path.Combine(
+            AppContext.BaseDirectory,
+            "log4net.config"
+        )
+    )
+);
+
+// Создаём логгер демонстрационного приложения.
+ILog log4netLogger = LogManager.GetLogger(
+    typeof(Program)
+);
+
+// Проверяем работу log4net.
+log4netLogger.Info("Запуск информационной системы Морские перевозки");
 
 // Создаём фабрику логирования с выводом сообщений в консоль.
 using var loggerFactory = LoggerFactory.Create(builder =>
@@ -74,6 +111,11 @@ try
 catch (InvalidOperationException ex)
 {
     Console.WriteLine($"Ожидаемое исключение: {ex.Message}");
+
+    log4netLogger.Warn(
+        "Попытка выполнить отправление без назначенного экипажа.",
+        ex
+    );
 }
 
 // Создаём члена экипажа.

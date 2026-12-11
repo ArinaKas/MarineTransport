@@ -426,6 +426,10 @@
             "Microsoft.Extensions.Logging.Abstractions": {
               "target": "Package",
               "version": "[11.0.0, )"
+            },
+            "log4net": {
+              "target": "Package",
+              "version": "[3.6.0, )"
             }
           },
           "imports": [

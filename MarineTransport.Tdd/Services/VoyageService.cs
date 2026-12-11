@@ -3,10 +3,16 @@ using MarineTransport.Tdd.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
+using log4net;
+
 namespace MarineTransport.Tdd.Services;
 
 public class VoyageService
 {
+    // Логгер для регистрации операций информационной системы.
+    private static readonly ILog Log =
+        LogManager.GetLogger(typeof(VoyageService));
+
     private readonly ILogger<VoyageService> _logger;
 
     public VoyageService(ILogger<VoyageService>? logger = null)
@@ -30,6 +36,13 @@ public class VoyageService
         );
 
         voyage.MovementRegistrations.Add(registration);
+
+        Log.Info(
+            $"Зарегистрировано отправление рейса '{voyage.Number}'. " +
+            $"Порт: {voyage.Route.DeparturePort.Name}. " +
+            $"Дата и время: {departureDate:dd.MM.yyyy HH:mm:ss}."
+        );
+
         _logger.LogInformation(
             "Зарегистрировано отправление рейса {VoyageNumber} из порта {PortName} в {DepartureDate}.",
             voyage.Number,
@@ -54,6 +67,12 @@ public class VoyageService
 
         voyage.MovementRegistrations.Add(registration);
 
+        Log.Info(
+            $"Зарегистрировано прибытие рейса '{voyage.Number}'. " +
+            $"Порт: {voyage.Route.ArrivalPort.Name}. " +
+            $"Дата и время: {arrivalDate:dd.MM.yyyy HH:mm:ss}."
+        );
+
         _logger.LogInformation(
             "Зарегистрировано прибытие рейса {VoyageNumber} в порт {PortName} в {ArrivalDate}.",
             voyage.Number,
@@ -70,6 +89,11 @@ public class VoyageService
 
         voyage.Crew.Add(crewMember);
         crewMember.IsAvailable = false;
+
+        Log.Info(
+            $"Член экипажа '{crewMember.FullName}' " +
+            $"назначен на рейс '{voyage.Number}'."
+        );
 
         _logger.LogInformation(
             "Член экипажа {CrewMemberName} назначен на рейс {VoyageNumber}.",
@@ -147,6 +171,12 @@ public class VoyageService
             arrivalPort.Name
         );
 
+        Log.Info(
+            $"Создан маршрут '{route.Name}'. " +
+            $"Порт отправления: {route.DeparturePort.Name}. " +
+            $"Порт прибытия: {route.ArrivalPort.Name}."
+        );
+
         return route;
     }
 
@@ -182,6 +212,11 @@ public class VoyageService
         );
             throw new InvalidOperationException(
                 "Невозможно отправить судно без назначенного экипажа."
+            );
+
+            Log.Warn(
+                $"Попытка отправления рейса '{voyage.Number}' " +
+                "без назначенного экипажа."
             );
         }
     }
