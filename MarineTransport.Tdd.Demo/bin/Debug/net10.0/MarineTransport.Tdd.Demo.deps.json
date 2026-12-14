@@ -9,6 +9,7 @@
       "MarineTransport.Tdd.Demo/1.0.0": {
         "dependencies": {
           "MarineTransport.Tdd": "1.0.0",
+          "Microsoft.Extensions.DependencyInjection": "11.0.0",
           "Microsoft.Extensions.Logging.Console": "11.0.0",
           "System.Text.Json": "11.0.1"
         },

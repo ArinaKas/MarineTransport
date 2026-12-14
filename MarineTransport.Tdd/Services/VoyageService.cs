@@ -4,7 +4,7 @@ using log4net;
 
 namespace MarineTransport.Tdd.Services;
 
-public class VoyageService
+public class VoyageService : IVoyageService
 {
     // Логгер для регистрации операций информационной системы.
     private static readonly ILog Log =

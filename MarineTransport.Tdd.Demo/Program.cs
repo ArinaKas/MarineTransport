@@ -5,6 +5,9 @@ using System.Diagnostics;
 using System.Reflection;
 using log4net;
 using log4net.Config;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using MarineTransport.Tdd.Demo.DependencyInjection;
 
 // Создаём папку для файлов логирования.
 string logDirectory = Path.Combine(
@@ -39,8 +42,115 @@ ILog log4netLogger = LogManager.GetLogger(
 // Проверяем работу log4net.
 log4netLogger.Info("Запуск информационной системы Морские перевозки");
 
-// Создаём сервис рейсов.
-var voyageService = new VoyageService();
+// Создаём коллекцию сервисов.
+var services = new ServiceCollection();
+
+// Регистрируем логирование.
+services.AddLogging(builder =>
+{
+    builder.AddConsole();
+    builder.SetMinimumLevel(LogLevel.Information);
+});
+
+// Регистрируем сервис рейсов.
+services.AddScoped<IVoyageService, VoyageService>();
+
+// Регистрируем демонстрационные сервисы
+// с разными жизненными циклами.
+
+services.AddTransient<TransientProbe>();
+
+services.AddScoped<ScopedProbe>();
+
+services.AddSingleton<SingletonProbe>();
+
+// Регистрируем сервис с управлением ресурсами.
+services.AddScoped<DisposableProbe>();
+
+// Создаём DI-контейнер.
+using var serviceProvider = services.BuildServiceProvider(
+    new ServiceProviderOptions
+    {
+        ValidateScopes = true,
+        ValidateOnBuild = true
+    }
+);
+
+// Создаём область видимости.
+using var scope = serviceProvider.CreateScope();
+
+// Получаем сервис рейсов из DI-контейнера.
+var voyageService = scope.ServiceProvider
+    .GetRequiredService<IVoyageService>();
+
+
+// Проверяем жизненный цикл Transient.
+var transient1 = scope.ServiceProvider
+    .GetRequiredService<TransientProbe>();
+
+var transient2 = scope.ServiceProvider
+    .GetRequiredService<TransientProbe>();
+
+Console.WriteLine("\n=== Проверка жизненных циклов DI ===");
+
+Console.WriteLine(
+    $"Transient: {transient1.InstanceId != transient2.InstanceId}"
+);
+
+
+ // Проверяем автоматическое освобождение ресурсов.
+Console.WriteLine("\n=== Проверка IDisposable ===");
+
+DisposableProbe disposableProbe;
+
+using (var disposalScope = serviceProvider.CreateScope())
+{
+    disposableProbe = disposalScope.ServiceProvider
+        .GetRequiredService<DisposableProbe>();
+
+    Console.WriteLine(
+        $"До завершения области видимости: {disposableProbe.IsDisposed}"
+    );
+}
+
+// После завершения области видимости DI автоматически вызывает Dispose().
+Console.WriteLine(
+    $"После завершения области видимости: {disposableProbe.IsDisposed}"
+);
+
+
+// Проверяем жизненный цикл Scoped.
+var scoped1 = scope.ServiceProvider
+    .GetRequiredService<ScopedProbe>();
+
+var scoped2 = scope.ServiceProvider
+    .GetRequiredService<ScopedProbe>();
+
+Console.WriteLine(
+    $"Scoped: {scoped1.InstanceId == scoped2.InstanceId}"
+);
+
+// Создаём вторую область видимости.
+using var secondScope = serviceProvider.CreateScope();
+
+var scoped3 = secondScope.ServiceProvider
+    .GetRequiredService<ScopedProbe>();
+
+Console.WriteLine(
+    $"Scoped в разных областях: {scoped1.InstanceId != scoped3.InstanceId}"
+);
+
+// Проверяем жизненный цикл Singleton.
+var singleton1 = scope.ServiceProvider
+    .GetRequiredService<SingletonProbe>();
+
+var singleton2 = secondScope.ServiceProvider
+    .GetRequiredService<SingletonProbe>();
+
+Console.WriteLine(
+    $"Singleton: {singleton1.InstanceId == singleton2.InstanceId}"
+);
+
 
 Console.WriteLine("=== Демонстрация системы логирования ===");
 
@@ -254,6 +364,7 @@ double sequentialAverage =
 double parallelAverage =
     parallelTotalTime / (double)measurements;
 
+
 // Проверяем совпадение результатов.
 bool resultsMatch =
     sequentialResults.Count == parallelResults.Count &&
@@ -263,10 +374,23 @@ if (resultsMatch)
 {
     for (int i = 0; i < sequentialResults.Count; i++)
     {
+        // Сравниваем последовательный и параллельный расчёты.
         if (sequentialResults[i].VoyageId != parallelResults[i].VoyageId ||
             Math.Abs(
                 sequentialResults[i].FuelConsumption -
                 parallelResults[i].FuelConsumption
+            ) > 0.001)
+        {
+            resultsMatch = false;
+            break;
+        }
+
+        // Сравниваем последовательный расчёт
+        // с параллельным расчётом с ограничением.
+        if (sequentialResults[i].VoyageId != limitedParallelResults[i].VoyageId ||
+            Math.Abs(
+                sequentialResults[i].FuelConsumption -
+                limitedParallelResults[i].FuelConsumption
             ) > 0.001)
         {
             resultsMatch = false;
@@ -314,9 +438,11 @@ foreach (var result in sequentialResults.Take(5))
 log4netLogger.Info(
     $"Последовательный расчёт: {sequentialAverage:F2} мс. " +
     $"Параллельный расчёт: {parallelAverage:F2} мс. " +
+    $"Параллельный расчёт с ограничением ({maxDegree}): {limitedParallelAverage:F2} мс. " +
     $"Количество рейсов: {voyageCount}. " +
     $"Совпадение результатов: {resultsMatch}."
 );
+
 
 if (!resultsMatch)
 {
