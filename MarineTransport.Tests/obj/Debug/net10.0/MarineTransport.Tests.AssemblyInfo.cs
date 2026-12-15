@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MarineTransport.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+df08e1904bb64df5d18fdf614960843d95733a3a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+055e43631365b269cbdd72cc2d6e567db26ea11e")]
 [assembly: System.Reflection.AssemblyProductAttribute("MarineTransport.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MarineTransport.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

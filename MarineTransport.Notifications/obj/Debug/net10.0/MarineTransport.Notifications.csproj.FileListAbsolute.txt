@@ -1,0 +1,12 @@
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\bin\Debug\net10.0\MarineTransport.Notifications.deps.json
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\bin\Debug\net10.0\MarineTransport.Notifications.dll
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\bin\Debug\net10.0\MarineTransport.Notifications.pdb
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\obj\Debug\net10.0\MarineTransport.Notifications.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\obj\Debug\net10.0\MarineTransport.Notifications.AssemblyInfoInputs.cache
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\obj\Debug\net10.0\MarineTransport.Notifications.AssemblyInfo.cs
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\obj\Debug\net10.0\MarineTransport.Notifications.csproj.CoreCompileInputs.cache
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\obj\Debug\net10.0\MarineTransport.Notifications.sourcelink.json
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\obj\Debug\net10.0\MarineTransport.Notifications.dll
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\obj\Debug\net10.0\refint\MarineTransport.Notifications.dll
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\obj\Debug\net10.0\MarineTransport.Notifications.pdb
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Notifications\obj\Debug\net10.0\ref\MarineTransport.Notifications.dll

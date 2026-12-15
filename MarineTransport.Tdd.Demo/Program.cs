@@ -9,6 +9,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MarineTransport.Tdd.Demo.DependencyInjection;
 
+using MarineTransport.Notifications.Abstractions;
+using MarineTransport.Notifications.Services;
+
 // Создаём папку для файлов логирования.
 string logDirectory = Path.Combine(
     AppContext.BaseDirectory,
@@ -55,6 +58,9 @@ services.AddLogging(builder =>
 // Регистрируем сервис рейсов.
 services.AddScoped<IVoyageService, VoyageService>();
 
+// Регистрация сервиса из внешней библиотеки.
+services.AddScoped<IVoyageNotificationService, VoyageNotificationService>();
+
 // Регистрируем демонстрационные сервисы
 // с разными жизненными циклами.
 
@@ -66,6 +72,7 @@ services.AddSingleton<SingletonProbe>();
 
 // Регистрируем сервис с управлением ресурсами.
 services.AddScoped<DisposableProbe>();
+
 
 // Создаём DI-контейнер.
 using var serviceProvider = services.BuildServiceProvider(
@@ -452,6 +459,39 @@ if (!resultsMatch)
 }
 
 Console.WriteLine("\nСравнение вычислений завершено.");
+
+
+Console.WriteLine("\n5. Проверка внешней библиотеки:");
+
+using (var notificationScope = serviceProvider.CreateScope())
+{
+    // Получаем сервис из внешней библиотеки через DI.
+    var notificationService = notificationScope.ServiceProvider
+        .GetRequiredService<IVoyageNotificationService>();
+
+    // Формируем уведомление об отправлении.
+    string departureNotification =
+        notificationService.CreateDepartureNotification(
+            voyage.Number,
+            voyage.Ship.Name,
+            voyage.Route.DeparturePort.Name,
+            DateTime.Now
+        );
+
+    Console.WriteLine(departureNotification);
+
+    // Формируем уведомление о прибытии.
+    string arrivalNotification =
+        notificationService.CreateArrivalNotification(
+            voyage.Number,
+            voyage.Ship.Name,
+            voyage.Route.ArrivalPort.Name,
+            DateTime.Now.AddHours(5)
+        );
+
+    Console.WriteLine(arrivalNotification);
+}
+
 
 
 Console.WriteLine("\n=== Демонстрация завершена ===");

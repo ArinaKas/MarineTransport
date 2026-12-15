@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MarineTransport.Tdd\MarineTransport.Tdd.csproj" />
+    <ProjectReference Include="..\MarineTransport.Notifications\MarineTransport.Notifications.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -109,3 +109,13 @@ System.InvalidOperationException: Невозможно отправить суд
 2026-12-14 10:45:33,447 [2] INFO  MarineTransport.Tdd.Services.VoyageService [RegisterDeparture] - Зарегистрировано отправление рейса 'РЕЙС-001'. Порт: Санкт-Петербург. Дата и время: 14.12.2026 10:45:33.
 2026-12-14 10:45:33,449 [2] INFO  MarineTransport.Tdd.Services.VoyageService [RegisterArrival] - Зарегистрировано прибытие рейса 'РЕЙС-001' в порт Калининград. Дата и время: 14.12.2026 15:45:33.
 2026-12-14 10:45:34,392 [2] INFO  Program [<Main>$] - Последовательный расчёт: 72,33 мс. Параллельный расчёт: 78,33 мс. Параллельный расчёт с ограничением (6): 63,67 мс. Количество рейсов: 500000. Совпадение результатов: True.
+2026-12-14 13:25:20,190 [2] INFO  Program [<Main>$] - Запуск информационной системы Морские перевозки
+2026-12-14 13:25:20,305 [2] INFO  MarineTransport.Tdd.Services.VoyageService [CreateRoute] - Создан маршрут 'Санкт-Петербург — Калининград'. Порт отправления: Санкт-Петербург. Порт прибытия: Калининград.
+2026-12-14 13:25:20,328 [2] WARN  MarineTransport.Tdd.Services.VoyageService [RegisterDeparture] - Попытка отправления рейса 'РЕЙС-001' без назначенного экипажа.
+System.InvalidOperationException: Невозможно отправить судно без назначенного экипажа.
+   at MarineTransport.Tdd.Services.VoyageService.ValidateCrewForDeparture(Voyage voyage) in C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\Services\VoyageService.cs:line 186
+   at MarineTransport.Tdd.Services.VoyageService.RegisterDeparture(Voyage voyage, DateTime departureDate) in C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tdd\Services\VoyageService.cs:line 19
+2026-12-14 13:25:20,333 [2] INFO  MarineTransport.Tdd.Services.VoyageService [AssignCrewMember] - Член экипажа 'Однооков Адмирал Нельсонович' назначен на рейс 'РЕЙС-001'.
+2026-12-14 13:25:20,343 [2] INFO  MarineTransport.Tdd.Services.VoyageService [RegisterDeparture] - Зарегистрировано отправление рейса 'РЕЙС-001'. Порт: Санкт-Петербург. Дата и время: 14.12.2026 13:25:20.
+2026-12-14 13:25:20,345 [2] INFO  MarineTransport.Tdd.Services.VoyageService [RegisterArrival] - Зарегистрировано прибытие рейса 'РЕЙС-001' в порт Калининград. Дата и время: 14.12.2026 18:25:20.
+2026-12-14 13:25:21,383 [2] INFO  Program [<Main>$] - Последовательный расчёт: 102,33 мс. Параллельный расчёт: 78,33 мс. Параллельный расчёт с ограничением (6): 58,67 мс. Количество рейсов: 500000. Совпадение результатов: True.

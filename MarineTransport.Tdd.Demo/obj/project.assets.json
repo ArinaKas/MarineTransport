@@ -379,6 +379,16 @@
           "buildTransitive/net10.0/System.Text.Json.targets": {}
         }
       },
+      "MarineTransport.Notifications/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "compile": {
+          "bin/placeholder/MarineTransport.Notifications.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/MarineTransport.Notifications.dll": {}
+        }
+      },
       "MarineTransport.Tdd/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
@@ -1054,6 +1064,11 @@
         "useSharedDesignerContext.txt"
       ]
     },
+    "MarineTransport.Notifications/1.0.0": {
+      "type": "project",
+      "path": "../MarineTransport.Notifications/MarineTransport.Notifications.csproj",
+      "msbuildProject": "../MarineTransport.Notifications/MarineTransport.Notifications.csproj"
+    },
     "MarineTransport.Tdd/1.0.0": {
       "type": "project",
       "path": "../MarineTransport.Tdd/MarineTransport.Tdd.csproj",
@@ -1062,6 +1077,7 @@
   },
   "projectFileDependencyGroups": {
     "net10.0": [
+      "MarineTransport.Notifications >= 1.0.0",
       "MarineTransport.Tdd >= 1.0.0",
       "Microsoft.Extensions.DependencyInjection >= 11.0.0",
       "Microsoft.Extensions.Logging.Console >= 11.0.0",
@@ -1101,6 +1117,9 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
+            "C:\\Users\\user\\Documents\\GitHub\\MarineTransport\\MarineTransport.Notifications\\MarineTransport.Notifications.csproj": {
+              "projectPath": "C:\\Users\\user\\Documents\\GitHub\\MarineTransport\\MarineTransport.Notifications\\MarineTransport.Notifications.csproj"
+            },
             "C:\\Users\\user\\Documents\\GitHub\\MarineTransport\\MarineTransport.Tdd\\MarineTransport.Tdd.csproj": {
               "projectPath": "C:\\Users\\user\\Documents\\GitHub\\MarineTransport\\MarineTransport.Tdd\\MarineTransport.Tdd.csproj"
             }

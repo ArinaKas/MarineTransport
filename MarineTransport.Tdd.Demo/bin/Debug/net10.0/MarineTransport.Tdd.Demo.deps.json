@@ -8,6 +8,7 @@
     ".NETCoreApp,Version=v10.0": {
       "MarineTransport.Tdd.Demo/1.0.0": {
         "dependencies": {
+          "MarineTransport.Notifications": "1.0.0",
           "MarineTransport.Tdd": "1.0.0",
           "Microsoft.Extensions.DependencyInjection": "11.0.0",
           "Microsoft.Extensions.Logging.Console": "11.0.0",
@@ -256,6 +257,14 @@
           }
         }
       },
+      "MarineTransport.Notifications/1.0.0": {
+        "runtime": {
+          "MarineTransport.Notifications.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
       "MarineTransport.Tdd/1.0.0": {
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "11.0.0",
@@ -415,6 +424,11 @@
       "sha512": "sha512-kG6MwRvVAzYZyiGYddvC9vqL5FXJva0nGCW69oAsCmWh3zxipvz2QC78o+Z42wH8lSCI4E7vP4Hk9TvhcLmCwA==",
       "path": "system.text.json/11.0.1",
       "hashPath": "system.text.json.11.0.1.nupkg.sha512"
+    },
+    "MarineTransport.Notifications/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
     },
     "MarineTransport.Tdd/1.0.0": {
       "type": "project",
