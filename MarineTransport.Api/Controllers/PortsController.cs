@@ -3,11 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using MarineTransport.Api.Data;
 using MarineTransport.Api.DTOs;
 using MarineTransport.Api.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MarineTransport.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Policy = "DispatcherOnly")]
 public class PortsController : ControllerBase
 {
     private readonly ApplicationDbContext _context;

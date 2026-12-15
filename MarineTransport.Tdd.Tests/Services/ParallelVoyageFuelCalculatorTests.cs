@@ -168,4 +168,36 @@ public class ParallelVoyageFuelCalculatorTests
             () => _calculator.CalculateParallel(voyages)
         );
     }
+
+    // Проверяем параллельный расчёт с ограничением количества потоков.
+    [Test]
+    public void CalculateParallel_ShouldReturnCorrectResults_WhenMaxDegreeIsLimited()
+    {
+        var voyages = new List<VoyageFuelInput>();
+
+        for (int i = 0; i < 100; i++)
+        {
+            voyages.Add(new VoyageFuelInput
+            {
+                VoyageId = i + 1,
+                VoyageNumber = $"РЕЙС-{i + 1:D3}",
+                Distance = 200,
+                FuelConsumptionPerMile = 1.5,
+                LoadCoefficient = 1.2,
+                WeatherCoefficient = 1.1
+            });
+        }
+
+        var results = _calculator.CalculateParallel(
+            voyages,
+            maxDegreeOfParallelism: 2
+        );
+
+        Assert.That(results, Has.Count.EqualTo(100));
+
+        Assert.That(
+            results.All(r => r.FuelConsumption == 396),
+            Is.True
+        );
+    }
 }
