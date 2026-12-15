@@ -149,3 +149,7 @@ C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\bin\Debug\net
 C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\bin\Debug\net10.0\Swashbuckle.AspNetCore.Swagger.dll
 C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerGen.dll
 C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerUI.dll
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\bin\Debug\net10.0\MarineTransport.Api.staticwebassets.runtime.json
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\obj\Debug\net10.0\compressed\uenyio03mw-{0}-718cdtd02g-718cdtd02g.gz
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\obj\Debug\net10.0\compressed\y6rovxp38f-{0}-wn61jdyclh-wn61jdyclh.gz
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\obj\Debug\net10.0\compressed\gasai8i5an-{0}-0xxwz92rfi-0xxwz92rfi.gz

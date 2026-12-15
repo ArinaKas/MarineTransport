@@ -96,6 +96,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 // Сначала устанавливаем личность пользователя.
 app.UseAuthentication();
 
