@@ -76,9 +76,11 @@ public class TripsController : ControllerBase
         var trip = await _context.Trips
             .AsNoTracking()
             .Include(t => t.Ship)
+                .ThenInclude(s => s.Teams)
+                    .ThenInclude(team => team.CrewMembers)
             .Include(t => t.Route)
                 .ThenInclude(r => r.Stops)
-                    .ThenInclude(s => s.Port)
+                    .ThenInclude(stop => stop.Port)
             .Include(t => t.Captain)
             .Include(t => t.MovementRegistrations)
                 .ThenInclude(m => m.Port)
@@ -101,6 +103,25 @@ public class TripsController : ControllerBase
             trip.Number,
             trip.ShipId,
             ShipName = trip.Ship.Name,
+            ActiveTeam = trip.Ship.Teams
+                .Where(team => team.EndDate == null)
+                .Select(team => new
+                {
+                    team.Id,
+                    team.AssignmentDate,
+                    CrewMembers = team.CrewMembers
+                        .OrderBy(member => member.LastName)
+                        .ThenBy(member => member.FirstName)
+                        .Select(member => new
+                        {
+                            member.Id,
+                            member.LastName,
+                            member.FirstName,
+                            member.Position
+                        })
+                        .ToList()
+                })
+                .FirstOrDefault(),
             trip.RouteId,
             RouteName = trip.Route.Name,
             trip.CaptainId,

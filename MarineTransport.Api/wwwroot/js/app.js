@@ -17,7 +17,7 @@ const dispatcherPages = [
     { id: 'ports', title: 'Порты', icon: '♧' },
     { id: 'routes', title: 'Маршруты', icon: '↗' },
     { id: 'trips', title: 'Рейсы', icon: '⚓' },
-    { id: 'cargo', title: 'Грузовые операции', icon: '▤' },
+    { id: 'cargo-operations', title: 'Грузовые операции', icon: '▤' },
     { id: 'passengers', title: 'Пассажирские операции', icon: '♧' },
     { id: 'incidents', title: 'Происшествия', icon: '!' },
     { id: 'reports', title: 'Отчёты', icon: '▥' },
@@ -188,6 +188,21 @@ function openPage(page) {
         return;
     }
 
+    if (page.id === 'passengers') {
+        loadPassengerOperations();
+        return;
+    }
+
+    if (page.id === 'incidents') {
+        loadIncidents();
+        return;
+    }
+
+    if (page.id === 'reports') {
+        loadReports();
+        return;
+    }
+
     pageContent.innerHTML = `
         <div class="welcome-panel">
             <p class="eyebrow">РАБОЧИЙ РАЗДЕЛ</p>
@@ -268,7 +283,7 @@ function renderShips(ships) {
                         <th>Регистрационный номер</th>
                         <th>Название</th>
                         <th>Тип</th>
-                        <th>Грузовая вместимость</th>
+                        <th>Грузовая вместимость (тонн)</th>
                         <th>Пассажировместимость</th>
                         <th>Статус</th>
                         <th>Действия</th>
@@ -360,7 +375,7 @@ function showShipForm(ship = null) {
                 </label>
 
                 <label>
-                    Грузовая вместимость
+                    Грузовая вместимость (тонн)
                     <input type="number" id="shipCargoCapacity"
                         value="${ship?.cargoCapacity ?? 0}"
                         min="0" step="0.01" required>
@@ -1907,6 +1922,13 @@ function formatTripDate(value) {
 }
 
 async function loadTrips() {
+    const role = getRole(currentUser);
+    const dispatcher = role === 'Dispatcher' || role === 0;
+
+    if (!dispatcher) {
+        await loadCaptainTrips();
+        return;
+    }
     pageContent.innerHTML = `
         <div class="section-header">
             <div>
@@ -2385,6 +2407,69 @@ async function showTripDetails(id) {
                     </div>
                 </div>
 
+
+                <h3>Команда судна</h3>
+                <div class="trip-team-section">
+                    ${
+                        trip.activeTeam
+                            ? `
+                                <div class="trip-team-info">
+                                    <span>
+                                        Дата формирования команды:
+                                        ${formatTripDate(trip.activeTeam.assignmentDate)}
+                                    </span>
+                                    <span>
+                                        Количество участников:
+                                        ${(trip.activeTeam.crewMembers || []).length}
+                                    </span>
+                                </div>
+
+                                <div class="table-wrapper">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Фамилия</th>
+                                                <th>Имя</th>
+                                                <th>Должность</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${
+                                                (
+                                                    trip.activeTeam
+                                                        .crewMembers || []
+                                                )
+                                                    .map(
+                                                        (member) => `
+                                                        <tr>
+                                                            <td>${escapeHtml(member.lastName)}</td>
+                                                            <td>${escapeHtml(member.firstName)}</td>
+                                                            <td>${escapeHtml(member.position)}</td>
+                                                        </tr>
+                                                    `,
+                                                    )
+                                                    .join('') ||
+                                                `
+                                                    <tr>
+                                                        <td colspan="3">
+                                                            В команде пока нет участников.
+                                                        </td>
+                                                    </tr>
+                                                `
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            `
+                            : `
+                                <p class="empty-state">
+                                    Для судна пока не сформирована действующая команда.
+                                </p>
+                            `
+                    }
+                </div>
+
+
                 <h3>Остановки маршрута</h3>
                 <div class="trip-timeline">
                     ${
@@ -2810,4 +2895,1407 @@ async function saveCargoOperation(event) {
     } catch (error) {
         alert('Не удалось зарегистрировать операцию: ' + error.message);
     }
+}
+
+const passengerOperationTypes = {
+    0: 'Посадка',
+    1: 'Высадка',
+    Boarding: 'Посадка',
+    Disembarkation: 'Высадка',
+};
+
+async function loadPassengerOperations() {
+    try {
+        const operations = await apiRequest('/api/passenger-operations');
+        renderPassengerOperations(operations);
+    } catch (error) {
+        pageContent.innerHTML = `
+            <div class="error-message">
+                Не удалось загрузить пассажирские операции:
+                ${escapeHtml(error.message)}
+            </div>
+        `;
+    }
+}
+
+function renderPassengerOperations(operations) {
+    pageContent.innerHTML = `
+        <div class="section-heading">
+            <div>
+                <h2>Пассажирские операции</h2>
+                <p>Учёт посадки и высадки пассажиров на рейсах.</p>
+            </div>
+
+            <button class="primary-button"
+                onclick="showPassengerOperationForm()">
+                + Добавить операцию
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Рейс</th>
+                        <th>Количество пассажиров</th>
+                        <th>Тип операции</th>
+                        <th>Дата и время</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${
+                        operations.length
+                            ? operations
+                                  .map(
+                                      (operation) => `
+                                <tr>
+                                    <td>${escapeHtml(operation.tripNumber)}</td>
+                                    <td>${operation.passengerCount}</td>
+                                    <td>
+                                        <span class="status-badge">
+                                            ${
+                                                passengerOperationTypes[
+                                                    operation.operationType
+                                                ] ??
+                                                escapeHtml(
+                                                    operation.operationType,
+                                                )
+                                            }
+                                        </span>
+                                    </td>
+                                    <td>${formatTripDate(operation.dateTime)}</td>
+                                </tr>
+                            `,
+                                  )
+                                  .join('')
+                            : `
+                                <tr>
+                                    <td colspan="4" class="empty-state">
+                                        Пассажирских операций пока нет.
+                                    </td>
+                                </tr>
+                            `
+                    }
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+async function showPassengerOperationForm() {
+    try {
+        const trips = await apiRequest('/api/trips');
+
+        const availableTrips = trips.filter(
+            (trip) =>
+                ['Passenger', 'Mixed'].includes(trip.tripType) &&
+                ['Loading', 'InProgress'].includes(trip.status),
+        );
+
+        if (!availableTrips.length) {
+            alert(
+                'Нет рейсов, для которых сейчас разрешены пассажирские операции. ' +
+                    'Нужен пассажирский или смешанный рейс в статусе «Погрузка» или «В пути».',
+            );
+            return;
+        }
+
+        pageContent.innerHTML = `
+            <div class="form-container">
+                <div class="section-heading">
+                    <div>
+                        <h2>Новая пассажирская операция</h2>
+                        <p>Укажите рейс, количество пассажиров и тип операции.</p>
+                    </div>
+                </div>
+
+                <form id="passengerOperationForm" class="data-form">
+                    <label>
+                        Рейс
+                        <select name="tripId" required>
+                            ${availableTrips
+                                .map(
+                                    (trip) => `
+                                <option value="${trip.id}">
+                                    ${escapeHtml(trip.number)}
+                                    — ${escapeHtml(trip.shipName)}
+                                    (${
+                                        trip.status === 'Loading'
+                                            ? 'Погрузка'
+                                            : 'В пути'
+                                    })
+                                </option>
+                            `,
+                                )
+                                .join('')}
+                        </select>
+                    </label>
+
+                    <label>
+                        Количество пассажиров
+                        <input
+                            name="passengerCount"
+                            type="number"
+                            min="1"
+                            step="1"
+                            placeholder="Например, 45"
+                            required>
+                    </label>
+
+                    <label>
+                        Тип операции
+                        <select name="operationType" required>
+                            <option value="0">Посадка</option>
+                            <option value="1">Высадка</option>
+                        </select>
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" class="primary-button">
+                            Зарегистрировать
+                        </button>
+
+                        <button type="button" class="secondary-button"
+                            onclick="loadPassengerOperations()">
+                            Отмена
+                        </button>
+                    </div>
+                </form>
+            </div>
+        `;
+
+        document
+            .getElementById('passengerOperationForm')
+            .addEventListener('submit', savePassengerOperation);
+    } catch (error) {
+        alert('Не удалось подготовить форму: ' + error.message);
+    }
+}
+
+async function savePassengerOperation(event) {
+    event.preventDefault();
+
+    const formData = new FormData(event.target);
+
+    const operation = {
+        tripId: Number(formData.get('tripId')),
+        passengerCount: Number(formData.get('passengerCount')),
+        operationType: Number(formData.get('operationType')),
+    };
+
+    try {
+        await apiRequest('/api/passenger-operations', {
+            method: 'POST',
+            body: JSON.stringify(operation),
+        });
+
+        alert('Пассажирская операция успешно зарегистрирована.');
+        await loadPassengerOperations();
+    } catch (error) {
+        alert('Не удалось зарегистрировать операцию: ' + error.message);
+    }
+}
+
+const incidentTypes = {
+    0: 'Задержка',
+    1: 'Техническая неисправность',
+    2: 'Погодные условия',
+    3: 'Другое',
+    Delay: 'Задержка',
+    TechnicalFailure: 'Техническая неисправность',
+    WeatherConditions: 'Погодные условия',
+    Other: 'Другое',
+};
+
+const incidentStatuses = {
+    Open: 'Открыто',
+    Resolved: 'Устранено',
+};
+
+function isDispatcher() {
+    const role = getRole(currentUser);
+    return role === 'Dispatcher' || role === 0;
+}
+
+async function loadIncidents() {
+    try {
+        const incidents = await apiRequest('/api/incidents');
+        renderIncidents(incidents);
+    } catch (error) {
+        pageContent.innerHTML = `
+            <div class="error-message">
+                Не удалось загрузить происшествия:
+                ${escapeHtml(error.message)}
+            </div>
+        `;
+    }
+}
+
+function renderIncidents(incidents) {
+    const dispatcher = isDispatcher();
+
+    pageContent.innerHTML = `
+        <div class="section-heading">
+            <div>
+                <h2>Происшествия</h2>
+                <p>
+                    Учёт происшествий и контроль их устранения.
+                </p>
+            </div>
+
+            <button class="primary-button"
+                onclick="showIncidentForm()">
+                + Зарегистрировать происшествие
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Рейс</th>
+                        <th>Тип происшествия</th>
+                        <th>Описание</th>
+                        <th>Дата и время</th>
+                        <th>Статус</th>
+                        ${dispatcher ? '<th>Действия</th>' : ''}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${
+                        incidents.length
+                            ? incidents
+                                  .map(
+                                      (incident) => `
+                                <tr>
+                                    <td>${escapeHtml(incident.tripNumber)}</td>
+
+                                    <td>
+                                        ${
+                                            incidentTypes[incident.type] ??
+                                            escapeHtml(incident.type)
+                                        }
+                                    </td>
+
+                                    <td>${escapeHtml(incident.description)}</td>
+
+                                    <td>${formatTripDate(incident.dateTime)}</td>
+
+                                    <td>
+                                        <span class="status-badge">
+                                            ${
+                                                incidentStatuses[
+                                                    incident.status
+                                                ] ?? escapeHtml(incident.status)
+                                            }
+                                        </span>
+                                    </td>
+
+                                    ${
+                                        dispatcher
+                                            ? `
+                                                <td>
+                                                    ${
+                                                        incident.status ===
+                                                            'Open' ||
+                                                        incident.status === 0
+                                                            ? `
+                                                                <button
+                                                                    class="secondary-button"
+                                                                    onclick="resolveIncident(${incident.id})">
+                                                                    Устранить
+                                                                </button>
+                                                            `
+                                                            : '—'
+                                                    }
+                                                </td>
+                                            `
+                                            : ''
+                                    }
+                                </tr>
+
+                                ${
+                                    incident.resolutionDescription
+                                        ? `
+                                            <tr>
+                                                <td colspan="${dispatcher ? 6 : 5}">
+                                                    <strong>Результат устранения:</strong>
+                                                    ${escapeHtml(incident.resolutionDescription)}
+                                                </td>
+                                            </tr>
+                                        `
+                                        : ''
+                                }
+                            `,
+                                  )
+                                  .join('')
+                            : `
+                                <tr>
+                                    <td colspan="${dispatcher ? 6 : 5}"
+                                        class="empty-state">
+                                        Зарегистрированных происшествий пока нет.
+                                    </td>
+                                </tr>
+                            `
+                    }
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+async function showIncidentForm() {
+    try {
+        const trips = await apiRequest('/api/trips');
+
+        const availableTrips = trips.filter(
+            (trip) =>
+                !['Completed', 'Cancelled', 'Interrupted'].includes(
+                    trip.status,
+                ),
+        );
+
+        if (!availableTrips.length) {
+            alert(
+                'Нет рейсов, для которых можно зарегистрировать происшествие.',
+            );
+            return;
+        }
+
+        pageContent.innerHTML = `
+            <div class="form-container">
+                <div class="section-heading">
+                    <div>
+                        <h2>Регистрация происшествия</h2>
+                        <p>Укажите рейс, тип и описание происшествия.</p>
+                    </div>
+                </div>
+
+                <form id="incidentForm" class="data-form">
+                    <label>
+                        Рейс
+                        <select name="tripId" required>
+                            ${availableTrips
+                                .map(
+                                    (trip) => `
+                                <option value="${trip.id}">
+                                    ${escapeHtml(trip.number)}
+                                    — ${escapeHtml(trip.shipName)}
+                                </option>
+                            `,
+                                )
+                                .join('')}
+                        </select>
+                    </label>
+
+                    <label>
+                        Тип происшествия
+                        <select name="type" required>
+                            <option value="0">Задержка</option>
+                            <option value="1">Техническая неисправность</option>
+                            <option value="2">Погодные условия</option>
+                            <option value="3">Другое</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Описание происшествия
+                        <textarea name="description"
+                            rows="4"
+                            placeholder="Опишите произошедшее..."
+                            required></textarea>
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" class="primary-button">
+                            Зарегистрировать
+                        </button>
+
+                        <button type="button" class="secondary-button"
+                            onclick="loadIncidents()">
+                            Отмена
+                        </button>
+                    </div>
+                </form>
+            </div>
+        `;
+
+        document
+            .getElementById('incidentForm')
+            .addEventListener('submit', saveIncident);
+    } catch (error) {
+        alert('Не удалось подготовить форму: ' + error.message);
+    }
+}
+
+async function saveIncident(event) {
+    event.preventDefault();
+
+    const formData = new FormData(event.target);
+
+    const incident = {
+        tripId: Number(formData.get('tripId')),
+        type: Number(formData.get('type')),
+        description: formData.get('description').trim(),
+    };
+
+    try {
+        await apiRequest('/api/incidents', {
+            method: 'POST',
+            body: JSON.stringify(incident),
+        });
+
+        alert('Происшествие успешно зарегистрировано.');
+        await loadIncidents();
+    } catch (error) {
+        alert('Не удалось зарегистрировать происшествие: ' + error.message);
+    }
+}
+
+async function resolveIncident(id) {
+    const resolutionDescription = prompt(
+        'Опишите, как было устранено происшествие:',
+    );
+
+    if (resolutionDescription === null) {
+        return;
+    }
+
+    if (!resolutionDescription.trim()) {
+        alert('Необходимо указать результат устранения.');
+        return;
+    }
+
+    try {
+        await apiRequest(`/api/incidents/${id}/resolve`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                resolutionDescription: resolutionDescription.trim(),
+            }),
+        });
+
+        alert('Происшествие отмечено как устранённое.');
+        await loadIncidents();
+    } catch (error) {
+        alert('Не удалось закрыть происшествие: ' + error.message);
+    }
+}
+
+async function loadReports() {
+    pageContent.innerHTML = `
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">АНАЛИТИКА И КОНТРОЛЬ</p>
+                <h1>Отчёты</h1>
+                <p>Формирование статистики по работе морских перевозок.</p>
+            </div>
+        </div>
+
+        <div class="form-panel">
+            <h2>Формирование отчёта</h2>
+            <p>Выберите период, за который необходимо получить статистику.</p>
+
+            <form id="reportForm" class="data-form">
+                <label>
+                    Начало периода
+                    <input type="date" id="reportStart" required>
+                </label>
+
+                <label>
+                    Конец периода
+                    <input type="date" id="reportEnd" required>
+                </label>
+
+                <div id="reportFormError"
+                    class="error-message full-width-field"></div>
+
+                <div class="form-actions">
+                    <button type="submit" class="primary-button">
+                        Сформировать отчёт
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="section-header" style="margin-top: 30px;">
+            <div>
+                <h2>Сформированные отчёты</h2>
+                <p>История ранее созданных отчётов.</p>
+            </div>
+        </div>
+
+        <div id="reportsContainer" class="data-container">
+            Загрузка отчётов...
+        </div>
+    `;
+
+    const today = new Date();
+    const monthAgo = new Date();
+    monthAgo.setDate(today.getDate() - 30);
+
+    document.getElementById('reportStart').value = monthAgo
+        .toISOString()
+        .slice(0, 10);
+
+    document.getElementById('reportEnd').value = today
+        .toISOString()
+        .slice(0, 10);
+
+    document
+        .getElementById('reportForm')
+        .addEventListener('submit', generateReport);
+
+    await refreshReports();
+}
+
+async function refreshReports() {
+    const container = document.getElementById('reportsContainer');
+
+    if (!container) return;
+
+    try {
+        const reports = await apiRequest('/api/reports');
+        renderReports(reports);
+    } catch (error) {
+        container.innerHTML = `
+            <div class="error-message">
+                Не удалось загрузить отчёты:
+                ${escapeHtml(error.message)}
+            </div>
+        `;
+    }
+}
+
+function renderReports(reports) {
+    const container = document.getElementById('reportsContainer');
+
+    if (!container) return;
+
+    if (!reports || reports.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <h3>Отчётов пока нет</h3>
+                <p>Сформируйте первый отчёт за выбранный период.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Период с</th>
+                        <th>Период по</th>
+                        <th>Дата формирования</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${reports
+                        .map(
+                            (report) => `
+                        <tr>
+                            <td>${formatDate(report.periodStart)}</td>
+                            <td>${formatDate(report.periodEnd)}</td>
+                            <td>${formatDate(report.generatedAt)}</td>
+                            <td class="table-actions">
+                                <button class="secondary-button"
+                                    onclick="showReportDetails(${report.id})">
+                                    Просмотреть
+                                </button>
+                            </td>
+                        </tr>
+                    `,
+                        )
+                        .join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+async function generateReport(event) {
+    event.preventDefault();
+
+    const start = document.getElementById('reportStart').value;
+    const end = document.getElementById('reportEnd').value;
+    const errorElement = document.getElementById('reportFormError');
+
+    errorElement.textContent = '';
+
+    if (!start || !end) {
+        errorElement.textContent = 'Укажите обе даты.';
+        return;
+    }
+
+    if (new Date(start) > new Date(end)) {
+        errorElement.textContent =
+            'Дата начала периода не может быть позже даты окончания.';
+        return;
+    }
+
+    try {
+        const report = await apiRequest('/api/reports/generate', {
+            method: 'POST',
+            body: JSON.stringify({
+                periodStart: `${start}T00:00:00`,
+                periodEnd: `${end}T23:59:59`,
+            }),
+        });
+
+        alert('Отчёт успешно сформирован.');
+
+        await refreshReports();
+
+        if (report?.id) {
+            await showReportDetails(report.id);
+        }
+    } catch (error) {
+        errorElement.textContent =
+            'Не удалось сформировать отчёт: ' + error.message;
+    }
+}
+
+async function showReportDetails(id) {
+    try {
+        const report = await apiRequest(`/api/reports/${id}`);
+
+        let reportData = report.reportData;
+
+        window.currentReportForExport = {
+            report,
+            reportData,
+        };
+
+        if (typeof reportData === 'string') {
+            try {
+                reportData = JSON.parse(reportData);
+            } catch {
+                reportData = { content: reportData };
+            }
+        }
+
+        window.currentReportForExport = {
+            report,
+            reportData,
+        };
+
+        pageContent.innerHTML = `
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow">АНАЛИТИЧЕСКИЙ ОТЧЁТ</p>
+                    <h1>Отчёт № ${report.id}</h1>
+                    <p>
+                        Период:
+                        ${formatDate(report.periodStart)}
+                        — ${formatDate(report.periodEnd)}
+                    </p>
+                </div>
+
+                <div class="report-actions">
+                    <button class="secondary-button"
+                        onclick="exportReportCsv()">
+                        <icon-placeholder></icon-placeholder> Скачать для Excel
+                    </button>
+
+                    <button class="primary-button"
+                        onclick="exportReportPdf()">
+                        Скачать PDF
+                    </button>
+
+                    <button class="secondary-button"
+                        onclick="loadReports()">
+                        Назад к отчётам
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-panel">
+                <div class="report-meta">
+                    <p>
+                        <strong>Дата формирования:</strong>
+                        ${formatDate(report.generatedAt)}
+                    </p>
+                </div>
+
+                <h2>Статистические данные</h2>
+
+                ${renderReportDashboard(reportData)}
+            </div>
+        `;
+    } catch (error) {
+        alert('Не удалось открыть отчёт: ' + error.message);
+    }
+}
+
+async function loadCaptainTrips() {
+    pageContent.innerHTML = `
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">УПРАВЛЕНИЕ ПЕРЕВОЗКАМИ</p>
+                <h1>Мои рейсы</h1>
+                <p>Информация о назначенных вам рейсах и управление их выполнением.</p>
+            </div>
+        </div>
+
+        <div id="captainTripsContainer" class="data-container">
+            Загрузка рейсов...
+        </div>
+    `;
+
+    try {
+        const trips = await apiRequest('/api/trips');
+        renderCaptainTrips(trips);
+    } catch (error) {
+        const container = document.getElementById('captainTripsContainer');
+
+        if (container) {
+            container.innerHTML = `
+                <div class="error-message">
+                    Не удалось загрузить рейсы:
+                    ${escapeHtml(error.message)}
+                </div>
+            `;
+        }
+    }
+}
+
+function renderCaptainTrips(trips) {
+    const container = document.getElementById('captainTripsContainer');
+
+    if (!container) return;
+
+    if (!trips || trips.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <h3>Назначенных рейсов пока нет</h3>
+                <p>Когда диспетчер назначит вас капитаном, рейс появится здесь.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Номер рейса</th>
+                        <th>Судно</th>
+                        <th>Маршрут</th>
+                        <th>Отправление</th>
+                        <th>Плановое прибытие</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${trips
+                        .map((trip) => {
+                            const canDepart = ['Ready', 'Delayed'].includes(
+                                trip.status,
+                            );
+
+                            const canArrive = [
+                                'InProgress',
+                                'Delayed',
+                            ].includes(trip.status);
+
+                            const canDelay = ['Ready', 'InProgress'].includes(
+                                trip.status,
+                            );
+
+                            return `
+                            <tr>
+                                <td><strong>${escapeHtml(trip.number)}</strong></td>
+                                <td>${escapeHtml(trip.shipName)}</td>
+                                <td>${escapeHtml(trip.routeName)}</td>
+                                <td>${formatTripDate(trip.departureDateTime)}</td>
+                                <td>${formatTripDate(trip.plannedArrivalDateTime)}</td>
+                                <td>
+                                    <span class="status-badge">
+                                        ${getTripStatusName(trip.status)}
+                                    </span>
+                                </td>
+                                <td class="table-actions">
+                                    <button class="secondary-button"
+                                        onclick="showTripDetails(${trip.id})">
+                                        Подробнее
+                                    </button>
+
+                                    ${
+                                        canDepart
+                                            ? `
+                                        <button class="primary-button"
+                                            onclick="departCaptainTrip(${trip.id})">
+                                            Зарегистрировать отправление
+                                        </button>
+                                    `
+                                            : ''
+                                    }
+
+                                    ${
+                                        canArrive
+                                            ? `
+                                        <button class="primary-button"
+                                            onclick="arriveCaptainTrip(${trip.id})">
+                                            Зарегистрировать прибытие
+                                        </button>
+                                    `
+                                            : ''
+                                    }
+
+                                    ${
+                                        canDelay
+                                            ? `
+                                        <button class="secondary-button"
+                                            onclick="delayTrip(${trip.id})">
+                                            Задержка
+                                        </button>
+                                    `
+                                            : ''
+                                    }
+                                </td>
+                            </tr>
+                        `;
+                        })
+                        .join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+async function departCaptainTrip(id) {
+    if (!confirm('Зарегистрировать отправление судна?')) {
+        return;
+    }
+
+    try {
+        await apiRequest(`/api/trips/${id}/departure`, {
+            method: 'POST',
+        });
+
+        alert('Отправление успешно зарегистрировано.');
+        await loadCaptainTrips();
+    } catch (error) {
+        alert('Не удалось зарегистрировать отправление: ' + error.message);
+    }
+}
+
+async function arriveCaptainTrip(id) {
+    if (!confirm('Зарегистрировать прибытие судна?')) {
+        return;
+    }
+
+    try {
+        await apiRequest(`/api/trips/${id}/arrival`, {
+            method: 'POST',
+        });
+
+        alert('Прибытие успешно зарегистрировано.');
+        await loadCaptainTrips();
+    } catch (error) {
+        alert('Не удалось зарегистрировать прибытие: ' + error.message);
+    }
+}
+
+function reportGet(object, key) {
+    if (!object) return 0;
+
+    const camelKey = key.charAt(0).toLowerCase() + key.slice(1);
+
+    return object[key] ?? object[camelKey] ?? 0;
+}
+
+function reportNumber(value) {
+    const number = Number(value);
+    return Number.isFinite(number)
+        ? number.toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+        : '0';
+}
+
+function reportMetricCard(title, value, description) {
+    return `
+        <div class="report-metric-card">
+            <span>${title}</span>
+            <strong>${reportNumber(value)}</strong>
+            <small>${description}</small>
+        </div>
+    `;
+}
+
+function reportBreakdown(title, data, labels = {}) {
+    const entries = Object.entries(data || {});
+
+    if (!entries.length) {
+        return `
+            <div class="report-panel">
+                <h3>${title}</h3>
+                <p class="report-empty">Данных пока нет.</p>
+            </div>
+        `;
+    }
+
+    const maxValue = Math.max(
+        ...entries.map(([, value]) => Number(value) || 0),
+        1,
+    );
+
+    return `
+        <div class="report-panel">
+            <h3>${title}</h3>
+
+            <div class="report-bars">
+                ${entries
+                    .map(([key, value]) => {
+                        const numericValue = Number(value) || 0;
+                        const width = Math.max(
+                            numericValue > 0 ? 3 : 0,
+                            (numericValue / maxValue) * 100,
+                        );
+
+                        return `
+                        <div class="report-bar-row">
+                            <div class="report-bar-heading">
+                                <span>${escapeHtml(labels[key] || key)}</span>
+                                <strong>${reportNumber(numericValue)}</strong>
+                            </div>
+
+                            <div class="report-bar-track">
+                                <div class="report-bar-fill"
+                                    style="width: ${width}%"></div>
+                            </div>
+                        </div>
+                    `;
+                    })
+                    .join('')}
+            </div>
+        </div>
+    `;
+}
+
+function renderReportDashboard(data) {
+    const summary = reportGet(data, 'Summary');
+    const cargo = reportGet(data, 'CargoStatistics');
+    const passengers = reportGet(data, 'PassengerStatistics');
+    const incidents = reportGet(data, 'IncidentStatistics');
+
+    const statusLabels = {
+        Planned: 'Запланирован',
+        Loading: 'Погрузка',
+        Ready: 'Готов к отправлению',
+        InProgress: 'В пути',
+        Delayed: 'Задержан',
+        Completed: 'Завершён',
+        Cancelled: 'Отменён',
+        Interrupted: 'Прерван',
+    };
+
+    const typeLabels = {
+        Cargo: 'Грузовой',
+        Passenger: 'Пассажирский',
+        Mixed: 'Смешанный',
+    };
+
+    const operationLabels = {
+        Loading: 'Погрузка',
+        Unloading: 'Выгрузка',
+        Boarding: 'Посадка',
+        Disembarkation: 'Высадка',
+    };
+
+    const incidentLabels = {
+        Delay: 'Задержка',
+        TechnicalFailure: 'Техническая неисправность',
+        WeatherConditions: 'Погодные условия',
+        Other: 'Другое',
+    };
+
+    return `
+        <div class="report-dashboard">
+
+            <section class="report-section">
+                <h2>Общая статистика рейсов</h2>
+
+                <div class="report-metrics">
+                    ${reportMetricCard(
+                        'Всего рейсов',
+                        reportGet(summary, 'TotalTrips'),
+                        'За выбранный период',
+                    )}
+
+                    ${reportMetricCard(
+                        'Завершено',
+                        reportGet(summary, 'CompletedTrips'),
+                        'Успешно завершённые рейсы',
+                    )}
+
+                    ${reportMetricCard(
+                        'Задержано',
+                        reportGet(summary, 'DelayedTrips'),
+                        'Рейсы с задержкой',
+                    )}
+
+                    ${reportMetricCard(
+                        'Отменено',
+                        reportGet(summary, 'CancelledTrips'),
+                        'Отменённые рейсы',
+                    )}
+
+                    ${reportMetricCard(
+                        'Прервано',
+                        reportGet(summary, 'InterruptedTrips'),
+                        'Прерванные рейсы',
+                    )}
+                </div>
+            </section>
+
+            <section class="report-section">
+                <h2>Распределение рейсов</h2>
+
+                <div class="report-two-columns">
+                    ${reportBreakdown(
+                        'Рейсы по статусам',
+                        reportGet(data, 'TripsByStatus'),
+                        statusLabels,
+                    )}
+
+                    ${reportBreakdown(
+                        'Рейсы по типам',
+                        reportGet(data, 'TripsByType'),
+                        typeLabels,
+                    )}
+                </div>
+            </section>
+
+            <section class="report-section">
+                <h2>Грузовые операции</h2>
+
+                <div class="report-metrics">
+                    ${reportMetricCard(
+                        'Всего операций',
+                        reportGet(cargo, 'TotalOperations'),
+                        'Зарегистрировано операций',
+                    )}
+
+                    ${reportMetricCard(
+                        'Погружено',
+                        reportGet(cargo, 'LoadingQuantity'),
+                        'Количество груза',
+                    )}
+
+                    ${reportMetricCard(
+                        'Выгружено',
+                        reportGet(cargo, 'UnloadingQuantity'),
+                        'Количество груза',
+                    )}
+                </div>
+
+                ${reportBreakdown(
+                    'Операции по типам',
+                    reportGet(cargo, 'OperationsByType'),
+                    operationLabels,
+                )}
+            </section>
+
+            <section class="report-section">
+                <h2>Пассажирские операции</h2>
+
+                <div class="report-metrics">
+                    ${reportMetricCard(
+                        'Всего операций',
+                        reportGet(passengers, 'TotalOperations'),
+                        'Зарегистрировано операций',
+                    )}
+
+                    ${reportMetricCard(
+                        'Посадка',
+                        reportGet(passengers, 'BoardedPassengers'),
+                        'Пассажиров',
+                    )}
+
+                    ${reportMetricCard(
+                        'Высадка',
+                        reportGet(passengers, 'DisembarkedPassengers'),
+                        'Пассажиров',
+                    )}
+                </div>
+
+                ${reportBreakdown(
+                    'Операции по типам',
+                    reportGet(passengers, 'OperationsByType'),
+                    operationLabels,
+                )}
+            </section>
+
+            <section class="report-section">
+                <h2>Происшествия</h2>
+
+                <div class="report-metrics">
+                    ${reportMetricCard(
+                        'Всего',
+                        reportGet(incidents, 'TotalIncidents'),
+                        'Зарегистрировано происшествий',
+                    )}
+
+                    ${reportMetricCard(
+                        'Открыто',
+                        reportGet(incidents, 'OpenIncidents'),
+                        'Ожидают устранения',
+                    )}
+
+                    ${reportMetricCard(
+                        'Устранено',
+                        reportGet(incidents, 'ResolvedIncidents'),
+                        'Закрытые происшествия',
+                    )}
+                </div>
+
+                ${reportBreakdown(
+                    'Происшествия по типам',
+                    reportGet(incidents, 'IncidentsByType'),
+                    incidentLabels,
+                )}
+            </section>
+
+        </div>
+    `;
+}
+
+function exportReportCsv() {
+    const current = window.currentReportForExport;
+
+    if (!current) {
+        alert('Сначала откройте отчёт.');
+        return;
+    }
+
+    const { report, reportData } = current;
+    const rows = [['Раздел', 'Показатель', 'Значение']];
+
+    function addObjectRows(section, object) {
+        if (!object || typeof object !== 'object') {
+            return;
+        }
+
+        for (const [key, value] of Object.entries(object)) {
+            if (value !== null && typeof value === 'object') {
+                addObjectRows(section, value);
+            } else {
+                rows.push([section, key, value ?? '']);
+            }
+        }
+    }
+
+    addObjectRows('Статистика', reportData);
+
+    const csv =
+        '\uFEFF' +
+        rows
+            .map((row) =>
+                row
+                    .map((value) => `"${String(value).replace(/"/g, '""')}"`)
+                    .join(';'),
+            )
+            .join('\r\n');
+
+    const blob = new Blob([csv], {
+        type: 'text/csv;charset=utf-8;',
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = `Отчёт_${report.id}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+function exportReportPdf() {
+    const current = window.currentReportForExport;
+
+    if (!current) {
+        alert('Сначала откройте отчёт.');
+        return;
+    }
+
+    const { report, reportData } = current;
+    const printWindow = window.open('', '_blank');
+
+    if (!printWindow) {
+        alert(
+            'Браузер заблокировал окно печати. Разрешите всплывающие окна для сайта.',
+        );
+        return;
+    }
+
+    const content = renderReportDashboard(reportData);
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="ru">
+        <head>
+            <meta charset="UTF-8">
+            <title>Отчёт № ${report.id}</title>
+            <style>
+                * {
+                    box-sizing: border-box;
+                }
+
+                body {
+                    margin: 0;
+                    padding: 30px;
+                    color: #26364d;
+                    font-family: Arial, sans-serif;
+                    background: white;
+                }
+
+                h1 {
+                    margin-bottom: 8px;
+                    font-size: 26px;
+                }
+
+                .report-period {
+                    margin-bottom: 28px;
+                    color: #64748b;
+                }
+
+                .report-dashboard {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 24px;
+                }
+
+                .report-section {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                    page-break-inside: avoid;
+                }
+
+                .report-section h2 {
+                    font-size: 18px;
+                }
+
+                .report-metrics {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 10px;
+                }
+
+                .report-metric-card,
+                .report-panel {
+                    padding: 14px;
+                    border: 1px solid #dce3eb;
+                    border-radius: 8px;
+                    page-break-inside: avoid;
+                }
+
+                .report-metric-card {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 7px;
+                }
+
+                .report-metric-card span,
+                .report-metric-card small {
+                    color: #64748b;
+                    font-size: 11px;
+                }
+
+                .report-metric-card strong {
+                    font-size: 23px;
+                }
+
+                .report-two-columns {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 12px;
+                }
+
+                .report-panel h3 {
+                    margin-top: 0;
+                    font-size: 14px;
+                }
+
+                .report-bars {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                }
+
+                .report-bar-heading {
+                    display: flex;
+                    justify-content: space-between;
+                    font-size: 11px;
+                }
+
+                .report-bar-track {
+                    height: 8px;
+                    margin-top: 5px;
+                    background: #edf2f7;
+                    border-radius: 10px;
+                }
+
+                .report-bar-fill {
+                    height: 100%;
+                    background: #3182b8;
+                    border-radius: 10px;
+                }
+
+                .report-empty {
+                    color: #64748b;
+                }
+
+                @page {
+                    size: A4;
+                    margin: 15mm;
+                }
+
+                @media print {
+                    body {
+                        padding: 0;
+                    }
+
+                    .report-section {
+                        break-inside: avoid;
+                    }
+                }
+            </style>
+        </head>
+        <body>
+            <h1>Отчёт № ${report.id}</h1>
+
+            <p class="report-period">
+                Период:
+                ${formatDate(report.periodStart)}
+                — ${formatDate(report.periodEnd)}
+                <br>
+                Дата формирования:
+                ${formatDate(report.generatedAt)}
+            </p>
+
+            ${content}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.focus();
+
+    printWindow.onload = () => {
+        printWindow.print();
+    };
 }
