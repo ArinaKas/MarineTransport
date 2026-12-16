@@ -151,5 +151,5 @@ C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\bin\Debug\net
 C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerUI.dll
 C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\bin\Debug\net10.0\MarineTransport.Api.staticwebassets.runtime.json
 C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\obj\Debug\net10.0\compressed\uenyio03mw-{0}-718cdtd02g-718cdtd02g.gz
-C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\obj\Debug\net10.0\compressed\y6rovxp38f-{0}-0xmy17bq01-0xmy17bq01.gz
-C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\obj\Debug\net10.0\compressed\gasai8i5an-{0}-i2rxkgkjcu-i2rxkgkjcu.gz
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\obj\Debug\net10.0\compressed\y6rovxp38f-{0}-6ssswj8lvd-6ssswj8lvd.gz
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Api\obj\Debug\net10.0\compressed\gasai8i5an-{0}-osew1mgax2-osew1mgax2.gz

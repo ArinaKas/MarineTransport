@@ -31,6 +31,7 @@ public class CrewMembersController : ControllerBase
                 m.Id,
                 m.LastName,
                 m.FirstName,
+                m.MiddleName,
                 m.Position,
                 m.DocumentNumber,
                 Status = m.Status.ToString()
@@ -51,6 +52,7 @@ public class CrewMembersController : ControllerBase
                 m.Id,
                 m.LastName,
                 m.FirstName,
+                m.MiddleName,
                 m.Position,
                 m.DocumentNumber,
                 Status = m.Status.ToString()
@@ -85,6 +87,12 @@ public class CrewMembersController : ControllerBase
 
         if (documentExists)
             return Conflict(new { message = "Член экипажа с таким номером документа уже существует." });
+        
+        member.LastName = member.LastName.Trim();
+        member.FirstName = member.FirstName.Trim();
+        member.MiddleName = member.MiddleName?.Trim() ?? string.Empty;
+        member.Position = member.Position.Trim();
+        member.DocumentNumber = member.DocumentNumber.Trim();
 
         member.Id = 0;
 
@@ -96,6 +104,7 @@ public class CrewMembersController : ControllerBase
             member.Id,
             member.LastName,
             member.FirstName,
+            member.MiddleName,
             member.Position,
             member.DocumentNumber,
             Status = member.Status.ToString()
@@ -149,6 +158,7 @@ public class CrewMembersController : ControllerBase
 
         member.LastName = updatedMember.LastName.Trim();
         member.FirstName = updatedMember.FirstName.Trim();
+        member.MiddleName = updatedMember.MiddleName?.Trim() ?? string.Empty;
         member.Position = updatedMember.Position.Trim();
         member.DocumentNumber = updatedMember.DocumentNumber.Trim();
 

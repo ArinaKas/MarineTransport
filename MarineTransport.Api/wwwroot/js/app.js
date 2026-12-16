@@ -555,8 +555,7 @@ function renderCrewMembers(members) {
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Фамилия</th>
-                        <th>Имя</th>
+                        <th>ФИО</th>
                         <th>Должность</th>
                         <th>Номер документа</th>
                         <th>Статус</th>
@@ -568,8 +567,17 @@ function renderCrewMembers(members) {
                         .map(
                             (member) => `
                         <tr>
-                            <td>${escapeHtml(member.lastName)}</td>
-                            <td>${escapeHtml(member.firstName)}</td>
+                            <td>
+                                ${escapeHtml(
+                                    [
+                                        member.lastName,
+                                        member.firstName,
+                                        member.middleName,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' '),
+                                )}
+                            </td>
                             <td>${escapeHtml(member.position)}</td>
                             <td>${escapeHtml(member.documentNumber)}</td>
                             <td>
@@ -630,6 +638,13 @@ function showCrewForm(member = null) {
                     <input type="text" id="crewFirstName"
                         value="${escapeHtml(member?.firstName ?? '')}"
                         required maxlength="100">
+                </label>
+
+                <label>
+                    Отчество
+                    <input type="text" id="crewMiddleName"
+                        value="${escapeHtml(member?.middleName ?? '')}"
+                        maxlength="100">
                 </label>
 
                 <label>
@@ -698,6 +713,9 @@ function showCrewForm(member = null) {
                 lastName: document.getElementById('crewLastName').value.trim(),
                 firstName: document
                     .getElementById('crewFirstName')
+                    .value.trim(),
+                middleName: document
+                    .getElementById('crewMiddleName')
                     .value.trim(),
                 position: document.getElementById('crewPosition').value.trim(),
                 documentNumber: document
@@ -854,8 +872,15 @@ function renderShipTeams(teams) {
                                         <div class="team-member">
                                             <div>
                                                 <strong>
-                                                    ${escapeHtml(member.lastName)}
-                                                    ${escapeHtml(member.firstName)}
+                                                ${escapeHtml(
+                                                    [
+                                                        member.lastName,
+                                                        member.firstName,
+                                                        member.middleName,
+                                                    ]
+                                                        .filter(Boolean)
+                                                        .join(' '),
+                                                )}
                                                 </strong>
                                                 <p>
                                                     ${escapeHtml(member.position)}

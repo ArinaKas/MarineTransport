@@ -150,3 +150,4 @@ C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tests\obj\Debug\n
 C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tests\obj\Debug\net10.0\MarineTransport.Tests.pdb
 C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tests\obj\Debug\net10.0\MarineTransport.Tests.genruntimeconfig.cache
 C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tests\obj\Debug\net10.0\ref\MarineTransport.Tests.dll
+C:\Users\user\Documents\GitHub\MarineTransport\MarineTransport.Tests\bin\Debug\net10.0\MarineTransport.Api.staticwebassets.runtime.json

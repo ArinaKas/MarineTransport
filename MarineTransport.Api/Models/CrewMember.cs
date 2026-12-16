@@ -10,6 +10,8 @@ public class CrewMember
 
     public string FirstName { get; set; } = string.Empty;
 
+    public string MiddleName { get; set; } = string.Empty;
+
     public string Position { get; set; } = string.Empty;
 
     public string DocumentNumber { get; set; } = string.Empty;
