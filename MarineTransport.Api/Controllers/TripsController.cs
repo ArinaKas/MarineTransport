@@ -164,6 +164,14 @@ public class TripsController : ControllerBase
 
         if (dto.ShipId <= 0 || dto.RouteId <= 0)
             return BadRequest(new { message = "Укажите корректные судно и маршрут." });
+        
+        if (dto.DepartureDateTime < DateTime.UtcNow)
+        {
+            return BadRequest(new
+            {
+                message = "Нельзя назначить отправление на прошедшую дату и время."
+            });
+        }
 
         if (dto.DepartureDateTime >= dto.PlannedArrivalDateTime)
             return BadRequest(new
@@ -257,6 +265,14 @@ public class TripsController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(dto.Number))
             return BadRequest(new { message = "Укажите номер рейса." });
+
+        if (dto.DepartureDateTime < DateTime.UtcNow)
+        {
+            return BadRequest(new
+            {
+                message = "Нельзя назначить отправление на прошедшую дату и время."
+            });
+        }
 
         if (dto.DepartureDateTime >= dto.PlannedArrivalDateTime)
             return BadRequest(new

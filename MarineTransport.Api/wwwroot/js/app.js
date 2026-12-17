@@ -2289,6 +2289,7 @@ async function showTripForm(trip = null) {
                         <input type="datetime-local"
                             id="tripDeparture"
                             value="${toDateTimeLocal(trip?.departureDateTime)}"
+                            min="${toDateTimeLocal(new Date())}"
                             required>
                     </label>
 
@@ -2349,6 +2350,12 @@ async function showTripForm(trip = null) {
 
                 const departure = new Date(departureValue);
                 const arrival = new Date(arrivalValue);
+
+                if (departure < new Date()) {
+                    errorElement.textContent =
+                        'Нельзя назначить отправление на прошедшую дату и время.';
+                    return;
+                }
 
                 if (arrival <= departure) {
                     errorElement.textContent =
