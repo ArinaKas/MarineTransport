@@ -4,6 +4,7 @@ using MarineTransport.Api.Data;
 using MarineTransport.Api.DTOs;
 using MarineTransport.Api.Models;
 using Microsoft.AspNetCore.Authorization;
+using MarineTransport.Api.Enums;
 
 namespace MarineTransport.Api.Controllers;
 
@@ -73,27 +74,66 @@ public class ShipsController : ControllerBase
         if (string.IsNullOrWhiteSpace(dto.RegistrationNumber) ||
             string.IsNullOrWhiteSpace(dto.Name))
         {
-            return BadRequest("Название и регистрационный номер обязательны.");
+            return BadRequest(new
+            {
+                message = "Название и регистрационный номер обязательны."
+            });
+        }
+
+        var registrationNumber = dto.RegistrationNumber.Trim();
+        var shipName = dto.Name.Trim();
+
+        if (!Enum.IsDefined(dto.ShipType))
+        {
+            return BadRequest(new
+            {
+                message = "Указан неизвестный тип судна."
+            });
         }
 
         if (dto.CargoCapacity < 0 || dto.PassengerCapacity < 0)
         {
-            return BadRequest("Вместимость не может быть отрицательной.");
+            return BadRequest(new
+            {
+                message = "Вместимость не может быть отрицательной."
+            });
+        }
+
+        if (dto.ShipType == ShipType.Cargo &&
+            dto.PassengerCapacity != 0)
+        {
+            return BadRequest(new
+            {
+                message = "Грузовое судно не может иметь пассажировместимость."
+            });
+        }
+
+        if (dto.ShipType == ShipType.Passenger &&
+            dto.CargoCapacity != 0)
+        {
+            return BadRequest(new
+            {
+                message = "Пассажирское судно не может иметь грузовую вместимость."
+            });
         }
 
         bool numberExists = await _context.Ships
             .AnyAsync(ship =>
-                ship.RegistrationNumber == dto.RegistrationNumber);
+                ship.RegistrationNumber.Trim().ToUpper() ==
+                registrationNumber.ToUpper());
 
         if (numberExists)
         {
-            return Conflict("Судно с таким регистрационным номером уже существует.");
+            return Conflict(new
+            {
+                message = "Судно с таким регистрационным номером уже существует."
+            });
         }
 
         var ship = new Ship
         {
-            RegistrationNumber = dto.RegistrationNumber,
-            Name = dto.Name,
+            RegistrationNumber = registrationNumber,
+            Name = shipName,
             ShipType = dto.ShipType,
             CargoCapacity = dto.CargoCapacity,
             PassengerCapacity = dto.PassengerCapacity,
@@ -137,26 +177,65 @@ public class ShipsController : ControllerBase
         if (string.IsNullOrWhiteSpace(dto.RegistrationNumber) ||
             string.IsNullOrWhiteSpace(dto.Name))
         {
-            return BadRequest("Название и регистрационный номер обязательны.");
+            return BadRequest(new
+            {
+                message = "Название и регистрационный номер обязательны."
+            });
+        }
+
+        var registrationNumber = dto.RegistrationNumber.Trim();
+        var shipName = dto.Name.Trim();
+
+        if (!Enum.IsDefined(dto.ShipType))
+        {
+            return BadRequest(new
+            {
+                message = "Указан неизвестный тип судна."
+            });
         }
 
         if (dto.CargoCapacity < 0 || dto.PassengerCapacity < 0)
         {
-            return BadRequest("Вместимость не может быть отрицательной.");
+            return BadRequest(new
+            {
+                message = "Вместимость не может быть отрицательной."
+            });
+        }
+
+        if (dto.ShipType == ShipType.Cargo &&
+            dto.PassengerCapacity != 0)
+        {
+            return BadRequest(new
+            {
+                message = "Грузовое судно не может иметь пассажировместимость."
+            });
+        }
+
+        if (dto.ShipType == ShipType.Passenger &&
+            dto.CargoCapacity != 0)
+        {
+            return BadRequest(new
+            {
+                message = "Пассажирское судно не может иметь грузовую вместимость."
+            });
         }
 
         bool numberExists = await _context.Ships
             .AnyAsync(existingShip =>
-                existingShip.RegistrationNumber == dto.RegistrationNumber &&
+                existingShip.RegistrationNumber.Trim().ToUpper() ==
+                    registrationNumber.ToUpper() &&
                 existingShip.Id != id);
 
         if (numberExists)
         {
-            return Conflict("Судно с таким регистрационным номером уже существует.");
+            return Conflict(new
+            {
+                message = "Судно с таким регистрационным номером уже существует."
+            });
         }
 
-        ship.RegistrationNumber = dto.RegistrationNumber;
-        ship.Name = dto.Name;
+        ship.RegistrationNumber = registrationNumber;
+        ship.Name = shipName;
         ship.ShipType = dto.ShipType;
         ship.CargoCapacity = dto.CargoCapacity;
         ship.PassengerCapacity = dto.PassengerCapacity;

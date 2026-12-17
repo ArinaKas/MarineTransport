@@ -380,14 +380,14 @@ function showShipForm(ship = null) {
                     </select>
                 </label>
 
-                <label>
+                <label id="shipCargoCapacityLabel">
                     Грузовая вместимость (тонн)
                     <input type="number" id="shipCargoCapacity"
                         value="${ship?.cargoCapacity ?? 0}"
                         min="0" step="0.01" required>
                 </label>
 
-                <label>
+                <label id="shipPassengerCapacityLabel">
                     Пассажировместимость
                     <input type="number" id="shipPassengerCapacity"
                         value="${ship?.passengerCapacity ?? 0}"
@@ -428,6 +428,41 @@ function showShipForm(ship = null) {
     document
         .getElementById('cancelShipForm')
         .addEventListener('click', loadShips);
+
+    const shipTypeSelect = document.getElementById('shipType');
+    const cargoCapacityInput = document.getElementById('shipCargoCapacity');
+    const passengerCapacityInput = document.getElementById(
+        'shipPassengerCapacity',
+    );
+
+    function updateShipCapacityFields() {
+        const shipType = Number(shipTypeSelect.value);
+
+        const cargoAllowed = shipType === 0 || shipType === 2;
+        const passengersAllowed = shipType === 1 || shipType === 2;
+
+        document.getElementById('shipCargoCapacityLabel').hidden =
+            !cargoAllowed;
+
+        document.getElementById('shipPassengerCapacityLabel').hidden =
+            !passengersAllowed;
+
+        cargoCapacityInput.disabled = !cargoAllowed;
+        passengerCapacityInput.disabled = !passengersAllowed;
+
+        if (!cargoAllowed) {
+            cargoCapacityInput.value = 0;
+        }
+
+        if (!passengersAllowed) {
+            passengerCapacityInput.value = 0;
+        }
+    }
+
+    shipTypeSelect.addEventListener('change', updateShipCapacityFields);
+
+    // Применяем правила сразу при открытии формы.
+    updateShipCapacityFields();
 
     document
         .getElementById('shipForm')
