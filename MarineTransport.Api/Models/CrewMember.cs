@@ -18,4 +18,6 @@ public class CrewMember
 
     public CrewMemberStatus Status { get; set; } =
         CrewMemberStatus.Available;
+    
+    public User? User { get; set; }
 }

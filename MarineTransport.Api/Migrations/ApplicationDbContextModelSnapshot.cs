@@ -397,6 +397,9 @@ namespace MarineTransport.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("CrewMemberId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
@@ -412,6 +415,9 @@ namespace MarineTransport.Api.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CrewMemberId")
+                        .IsUnique();
 
                     b.ToTable("Users");
                 });
@@ -537,6 +543,21 @@ namespace MarineTransport.Api.Migrations
                     b.Navigation("Route");
 
                     b.Navigation("Ship");
+                });
+
+            modelBuilder.Entity("MarineTransport.Api.Models.User", b =>
+                {
+                    b.HasOne("MarineTransport.Api.Models.CrewMember", "CrewMember")
+                        .WithOne("User")
+                        .HasForeignKey("MarineTransport.Api.Models.User", "CrewMemberId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CrewMember");
+                });
+
+            modelBuilder.Entity("MarineTransport.Api.Models.CrewMember", b =>
+                {
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("MarineTransport.Api.Models.Port", b =>

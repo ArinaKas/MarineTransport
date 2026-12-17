@@ -13,7 +13,7 @@ public class ApplicationDbContext : DbContext
     {
     }
 
-    public DbSet<User> Users => Set<User>();
+    public DbSet<User> Users => Set<User>();    
 
     public DbSet<Ship> Ships => Set<Ship>();
 
@@ -47,6 +47,18 @@ public class ApplicationDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // Учётная запись капитана и член экипажа: один к одному
+        modelBuilder.Entity<User>()
+            .HasOne(u => u.CrewMember)
+            .WithOne(c => c.User)
+            .HasForeignKey<User>(u => u.CrewMemberId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Один член экипажа может быть связан только с одной учётной записью
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.CrewMemberId)
+            .IsUnique();
 
         // Уникальный регистрационный номер судна
         modelBuilder.Entity<Ship>()

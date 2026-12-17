@@ -21,6 +21,7 @@ const dispatcherPages = [
     { id: 'passengers', title: 'Пассажирские операции', icon: '♧' },
     { id: 'incidents', title: 'Происшествия', icon: '!' },
     { id: 'reports', title: 'Отчёты', icon: '▥' },
+    { id: 'captain-accounts', title: 'Учётные записи', icon: '♙' },
 ];
 
 const captainPages = [
@@ -200,6 +201,11 @@ function openPage(page) {
 
     if (page.id === 'reports') {
         loadReports();
+        return;
+    }
+
+    if (page.id === 'captain-accounts') {
+        loadCaptainAccounts();
         return;
     }
 
@@ -2652,45 +2658,83 @@ async function assignTripCaptain(tripId) {
             return;
         }
 
-        const options = captains
-            .map(
-                (captain, index) =>
-                    `${index + 1}. ${captain.login} (ID: ${captain.id})`,
-            )
-            .join('\n');
+        pageContent.innerHTML = `
+            <div class="form-panel">
+                <p class="eyebrow">УПРАВЛЕНИЕ ПЕРЕВОЗКАМИ</p>
+                <h1>Назначение капитана</h1>
 
-        const answer = prompt(
-            `Выберите капитана, введя его номер:\n\n${options}`,
-        );
+                <form id="assignCaptainForm" class="data-form">
+                    <label class="full-width-field">
+                        Капитан
+                        <select id="tripCaptainId" required>
+                            <option value="">Выберите капитана</option>
+                            ${captains
+                                .map(
+                                    (captain) => `
+                                <option value="${captain.id}">
+                                    ${escapeHtml(
+                                        captain.fullName || captain.login,
+                                    )}
+                                    — ${escapeHtml(captain.login)}
+                                </option>
+                            `,
+                                )
+                                .join('')}
+                        </select>
+                    </label>
 
-        if (answer === null) {
-            return;
-        }
+                    <div id="assignCaptainError"
+                        class="error-message full-width-field"></div>
 
-        const selectedIndex = Number(answer) - 1;
+                    <div class="form-actions">
+                        <button type="submit" class="primary-button">
+                            Назначить капитана
+                        </button>
 
-        if (
-            !Number.isInteger(selectedIndex) ||
-            selectedIndex < 0 ||
-            selectedIndex >= captains.length
-        ) {
-            alert('Некорректный номер капитана.');
-            return;
-        }
+                        <button type="button"
+                            class="secondary-button"
+                            id="cancelAssignCaptain">
+                            Отмена
+                        </button>
+                    </div>
+                </form>
+            </div>
+        `;
 
-        const captain = captains[selectedIndex];
+        document
+            .getElementById('cancelAssignCaptain')
+            .addEventListener('click', loadTrips);
 
-        await apiRequest(`/api/trips/${tripId}/captain`, {
-            method: 'PUT',
-            body: JSON.stringify({
-                captainId: captain.id,
-            }),
-        });
+        document
+            .getElementById('assignCaptainForm')
+            .addEventListener('submit', async (event) => {
+                event.preventDefault();
 
-        alert(`Капитан ${captain.login} назначен на рейс.`);
-        await loadTrips();
+                const captainId = Number(
+                    document.getElementById('tripCaptainId').value,
+                );
+
+                const errorElement =
+                    document.getElementById('assignCaptainError');
+
+                if (!captainId) {
+                    errorElement.textContent = 'Выберите капитана.';
+                    return;
+                }
+
+                try {
+                    await apiRequest(`/api/trips/${tripId}/captain`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ captainId }),
+                    });
+
+                    await loadTrips();
+                } catch (error) {
+                    errorElement.textContent = error.message;
+                }
+            });
     } catch (error) {
-        alert(error.message);
+        alert(`Не удалось загрузить список капитанов: ${error.message}`);
     }
 }
 
@@ -4323,4 +4367,269 @@ function exportReportPdf() {
     printWindow.onload = () => {
         printWindow.print();
     };
+}
+
+async function loadCaptainAccounts() {
+    pageContent.innerHTML = `
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ</p>
+                <h1>Учётные записи капитанов</h1>
+                <p>Создание аккаунтов и управление доступом капитанов.</p>
+            </div>
+
+            <button class="primary-button" id="addCaptainAccountButton">
+                + Создать учётную запись
+            </button>
+        </div>
+
+        <div id="captainAccountsContainer" class="data-container">
+            Загрузка данных...
+        </div>
+    `;
+
+    document
+        .getElementById('addCaptainAccountButton')
+        .addEventListener('click', showCreateCaptainAccountForm);
+
+    try {
+        const captains = await apiRequest('/api/users/captains');
+        renderCaptainAccounts(captains);
+    } catch (error) {
+        document.getElementById('captainAccountsContainer').innerHTML = `
+            <div class="error-message">
+                Не удалось загрузить учётные записи:
+                ${escapeHtml(error.message)}
+            </div>
+        `;
+    }
+}
+
+function renderCaptainAccounts(captains) {
+    const container = document.getElementById('captainAccountsContainer');
+
+    if (!container) return;
+
+    if (!captains || captains.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <h3>Учётных записей пока нет</h3>
+                <p>Создайте первую запись для капитана.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Капитан</th>
+                        <th>Логин</th>
+                        <th>Доступ</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${captains
+                        .map(
+                            (captain) => `
+                        <tr>
+                            <td>
+                                ${escapeHtml(
+                                    captain.fullName ||
+                                        'Не привязан к сотруднику',
+                                )}
+                            </td>
+                            <td>${escapeHtml(captain.login)}</td>
+                            <td>
+                                <span class="status-label">
+                                    ${captain.isActive ? 'Активна' : 'Заблокирована'}
+                                </span>
+                            </td>
+                            <td class="table-actions">
+                                <button
+                                    class="${captain.isActive ? 'danger-button' : 'secondary-button'} toggle-captain-account"
+                                    data-id="${captain.id}"
+                                    data-active="${captain.isActive}">
+                                    ${captain.isActive ? 'Заблокировать' : 'Восстановить доступ'}
+                                </button>
+                            </td>
+                        </tr>
+                    `,
+                        )
+                        .join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+
+    container.querySelectorAll('.toggle-captain-account').forEach((button) => {
+        button.addEventListener('click', () => {
+            toggleCaptainAccount(
+                Number(button.dataset.id),
+                button.dataset.active === 'true',
+            );
+        });
+    });
+}
+
+async function showCreateCaptainAccountForm() {
+    try {
+        const members = await apiRequest('/api/users/available-captains');
+
+        pageContent.innerHTML = `
+            <div class="form-panel">
+                <p class="eyebrow">УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ</p>
+                <h1>Создание учётной записи капитана</h1>
+
+                <form id="createCaptainAccountForm" class="data-form">
+                    <label class="full-width-field">
+                        Член экипажа
+                        <select id="captainCrewMemberId" required>
+                            <option value="">Выберите капитана</option>
+                            ${members
+                                .map(
+                                    (member) => `
+                                <option value="${member.id}">
+                                    ${escapeHtml(
+                                        [
+                                            member.lastName,
+                                            member.firstName,
+                                            member.middleName,
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' '),
+                                    )}
+                                    — ${escapeHtml(member.position)}
+                                </option>
+                            `,
+                                )
+                                .join('')}
+                        </select>
+                    </label>
+
+                    <label>
+                        Логин
+                        <input type="text"
+                            id="captainAccountLogin"
+                            minlength="3"
+                            maxlength="50"
+                            required>
+                    </label>
+
+                    <label>
+                        Пароль
+                        <input type="password"
+                            id="captainAccountPassword"
+                            minlength="8"
+                            required>
+                    </label>
+
+                    <div id="createCaptainAccountError"
+                        class="error-message full-width-field"></div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="primary-button">
+                            Создать учётную запись
+                        </button>
+
+                        <button type="button"
+                            class="secondary-button"
+                            id="cancelCreateCaptainAccount">
+                            Отмена
+                        </button>
+                    </div>
+                </form>
+
+                ${
+                    members.length === 0
+                        ? `<p class="error-message">
+                        Нет свободных членов экипажа с должностью капитана.
+                       </p>`
+                        : ''
+                }
+            </div>
+        `;
+
+        document
+            .getElementById('cancelCreateCaptainAccount')
+            .addEventListener('click', loadCaptainAccounts);
+
+        document
+            .getElementById('createCaptainAccountForm')
+            .addEventListener('submit', async (event) => {
+                event.preventDefault();
+
+                const errorElement = document.getElementById(
+                    'createCaptainAccountError',
+                );
+
+                const crewMemberId = Number(
+                    document.getElementById('captainCrewMemberId').value,
+                );
+
+                const login = document
+                    .getElementById('captainAccountLogin')
+                    .value.trim();
+
+                const password = document.getElementById(
+                    'captainAccountPassword',
+                ).value;
+
+                if (!crewMemberId) {
+                    errorElement.textContent = 'Выберите члена экипажа.';
+                    return;
+                }
+
+                try {
+                    await apiRequest('/api/users/captains', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            crewMemberId,
+                            login,
+                            password,
+                        }),
+                    });
+
+                    await loadCaptainAccounts();
+                } catch (error) {
+                    errorElement.textContent = error.message;
+                }
+            });
+    } catch (error) {
+        pageContent.innerHTML = `
+            <div class="error-message">
+                Не удалось загрузить список капитанов:
+                ${escapeHtml(error.message)}
+            </div>
+            <button class="secondary-button" id="backToCaptainAccounts">
+                Назад
+            </button>
+        `;
+
+        document
+            .getElementById('backToCaptainAccounts')
+            .addEventListener('click', loadCaptainAccounts);
+    }
+}
+
+async function toggleCaptainAccount(id, isActive) {
+    const message = isActive
+        ? 'Заблокировать доступ этому капитану?'
+        : 'Восстановить доступ этому капитану?';
+
+    if (!confirm(message)) return;
+
+    try {
+        await apiRequest(`/api/users/captains/${id}/active`, {
+            method: 'PUT',
+            body: JSON.stringify(!isActive),
+        });
+
+        await loadCaptainAccounts();
+    } catch (error) {
+        alert(`Не удалось изменить доступ: ${error.message}`);
+    }
 }
