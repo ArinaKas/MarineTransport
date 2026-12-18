@@ -7,6 +7,7 @@ public class CreateCargoOperationDto
     public int TripId { get; set; }
     public string CargoName { get; set; } = string.Empty;
     public decimal Quantity { get; set; }
+    public decimal TotalWeightTons { get; set; }
     public string Unit { get; set; } = string.Empty;
     public CargoOperationType OperationType { get; set; }
 }

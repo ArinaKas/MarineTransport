@@ -168,6 +168,10 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<CargoOperation>()
             .Property(c => c.Quantity)
             .HasPrecision(18, 2);
+        
+        modelBuilder.Entity<CargoOperation>()
+            .Property(c => c.TotalWeightTons)
+            .HasPrecision(18, 3);
     }
 
 }

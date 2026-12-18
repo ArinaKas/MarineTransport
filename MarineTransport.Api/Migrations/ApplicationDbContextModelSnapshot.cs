@@ -52,6 +52,10 @@ namespace MarineTransport.Api.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("TotalWeightTons")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("TripId")
                         .HasColumnType("INTEGER");
 

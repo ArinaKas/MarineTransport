@@ -999,3 +999,36 @@ input:focus {
         width: 100%;
     }
 }
+
+.cargo-form-section {
+    padding: 16px 18px;
+    margin-top: 8px;
+    background: var(--surface-secondary, #f1f4fa);
+    border-radius: 10px;
+}
+
+.cargo-form-section h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+
+.cargo-form-section p {
+    margin: 0;
+    color: var(--text-secondary, #64748b);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cargo-capacity-info {
+    padding: 16px 18px;
+    background: var(--surface-secondary, #f1f4fa);
+    border-radius: 10px;
+}
+
+.cargo-capacity-info p {
+    margin: 8px 0 0;
+}
+
+#customCargoUnitLabel[hidden] {
+    display: none !important;
+}

@@ -2833,6 +2833,7 @@ function renderCargoOperations(operations) {
                         <th>Наименование груза</th>
                         <th>Количество</th>
                         <th>Единица</th>
+                        <th>Масса (т)</th>
                         <th>Операция</th>
                         <th>Дата и время</th>
                     </tr>
@@ -2848,6 +2849,7 @@ function renderCargoOperations(operations) {
                                 <td>${escapeHtml(operation.cargoName)}</td>
                                 <td>${operation.quantity}</td>
                                 <td>${escapeHtml(operation.unit)}</td>
+                                <td>${Number(operation.totalWeightTons ?? 0).toFixed(3)}</td>
                                 <td>
                                     <span class="status-badge">
                                         ${
@@ -2865,7 +2867,7 @@ function renderCargoOperations(operations) {
                                   .join('')
                             : `
                             <tr>
-                                <td colspan="6" class="empty-state">
+                                <td colspan="7" class="empty-state">
                                     Грузовых операций пока нет.
                                 </td>
                             </tr>
@@ -2879,7 +2881,10 @@ function renderCargoOperations(operations) {
 
 async function showCargoOperationForm() {
     try {
-        const trips = await apiRequest('/api/trips');
+        const [trips, ships] = await Promise.all([
+            apiRequest('/api/trips'),
+            apiRequest('/api/ships'),
+        ]);
 
         const availableTrips = trips.filter(
             (trip) =>
@@ -2900,14 +2905,15 @@ async function showCargoOperationForm() {
                 <div class="section-heading">
                     <div>
                         <h2>Новая грузовая операция</h2>
-                        <p>Заполните информацию о перемещении груза.</p>
+                        <p>Укажите сведения о грузе и его общей массе.</p>
                     </div>
                 </div>
 
                 <form id="cargoOperationForm" class="data-form">
-                    <label>
+
+                    <label class="full-width-field">
                         Рейс
-                        <select name="tripId" required>
+                        <select name="tripId" id="cargoTripId" required>
                             ${availableTrips
                                 .map(
                                     (trip) => `
@@ -2926,11 +2932,21 @@ async function showCargoOperationForm() {
                         </select>
                     </label>
 
-                    <label>
+                    <div id="cargoCapacityInfo"
+                        class="full-width-field cargo-capacity-info">
+                        Загрузка информации о грузоподъёмности...
+                    </div>
+
+                    <div class="full-width-field cargo-form-section">
+                        <h3>Груз</h3>
+                        <p>Что и в каком количестве перевозим?</p>
+                    </div>
+
+                    <label class="full-width-field">
                         Наименование груза
                         <input name="cargoName"
                             type="text"
-                            placeholder="Например, контейнеры"
+                            placeholder="Например, рыба"
                             required>
                     </label>
 
@@ -2940,19 +2956,60 @@ async function showCargoOperationForm() {
                             type="number"
                             min="0.001"
                             step="0.001"
-                            placeholder="Например, 25"
+                            placeholder="Например, 100"
                             required>
                     </label>
 
                     <label>
-                        Единица измерения
-                        <input name="unit"
+                        Единица учёта
+                        <select name="unit" id="cargoUnit" required>
+                            <option value="шт.">Штук</option>
+                            <option value="ящиков">Ящиков</option>
+                            <option value="контейнеров">Контейнеров</option>
+                            <option value="паллет">Паллет</option>
+                            <option value="мешков">Мешков</option>
+                            <option value="бочек">Бочек</option>
+                            <option value="автомобилей">Автомобилей</option>
+                            <option value="голов">Голов</option>
+                            <option value="партия">Партий</option>
+                            <option value="другое">Другое</option>
+                        </select>
+                    </label>
+
+                    <label id="customCargoUnitLabel" hidden>
+                        Укажите свою единицу учёта
+                        <input name="customUnit"
                             type="text"
-                            placeholder="Например, тонн"
+                            placeholder="Например, упаковок">
+                    </label>
+
+                    <div class="full-width-field cargo-form-section">
+                        <h3>Масса груза</h3>
+                        <p>
+                            Укажите общий вес всей партии, а не одной единицы.
+                            Он используется для проверки грузоподъёмности судна.
+                        </p>
+                    </div>
+
+                    <label>
+                        Общая масса
+                        <input name="totalWeight"
+                            type="number"
+                            min="0.001"
+                            step="0.001"
+                            placeholder="Например, 2000"
                             required>
                     </label>
 
                     <label>
+                        Единица массы
+                        <select name="weightUnit" required>
+                            <option value="tons">Тонны</option>
+                            <option value="kg">Килограммы</option>
+                        </select>
+                    </label>
+
+                    <label class="full-width-field">
                         Тип операции
                         <select name="operationType" required>
                             <option value="0">Погрузка</option>
@@ -2960,7 +3017,10 @@ async function showCargoOperationForm() {
                         </select>
                     </label>
 
-                    <div class="form-actions">
+                    <div id="cargoFormError"
+                        class="error-message full-width-field"></div>
+
+                    <div class="form-actions full-width-field">
                         <button type="submit" class="primary-button">
                             Зарегистрировать
                         </button>
@@ -2972,6 +3032,73 @@ async function showCargoOperationForm() {
                 </form>
             </div>
         `;
+
+        const tripSelect = document.getElementById('cargoTripId');
+        const capacityInfo = document.getElementById('cargoCapacityInfo');
+        const unitSelect = document.getElementById('cargoUnit');
+        const customUnitLabel = document.getElementById('customCargoUnitLabel');
+        const customUnitInput = document.querySelector('[name="customUnit"]');
+
+        unitSelect.addEventListener('change', () => {
+            const isCustom = unitSelect.value === 'другое';
+
+            customUnitLabel.hidden = !isCustom;
+            customUnitInput.required = isCustom;
+
+            if (!isCustom) {
+                customUnitInput.value = '';
+            }
+        });
+
+        async function updateCargoCapacityInfo() {
+            const tripId = Number(tripSelect.value);
+            const trip = availableTrips.find((item) => item.id === tripId);
+            const ship = ships.find((item) => item.id === trip.shipId);
+
+            if (!trip || !ship) {
+                capacityInfo.textContent =
+                    'Не удалось определить грузоподъёмность судна.';
+                return;
+            }
+
+            try {
+                const operations = await apiRequest(
+                    `/api/cargo-operations/trip/${tripId}`,
+                );
+
+                const currentWeight = operations.reduce((total, operation) => {
+                    const weight = Number(operation.totalWeightTons ?? 0);
+
+                    return (
+                        total +
+                        (Number(operation.operationType) === 0
+                            ? weight
+                            : -weight)
+                    );
+                }, 0);
+
+                const remainingCapacity =
+                    Number(ship.cargoCapacity) - currentWeight;
+
+                capacityInfo.innerHTML = `
+                    <strong>Грузоподъёмность судна</strong>
+                    <p>Судно: ${escapeHtml(ship.name)}</p>
+                    <p>Максимальная грузоподъёмность:
+                        ${Number(ship.cargoCapacity).toFixed(3)} т</p>
+                    <p>Масса груза на борту:
+                        ${currentWeight.toFixed(3)} т</p>
+                    <p>Свободная грузоподъёмность:
+                        ${Math.max(0, remainingCapacity).toFixed(3)} т</p>
+                `;
+            } catch (error) {
+                capacityInfo.textContent =
+                    'Не удалось загрузить информацию о грузе: ' + error.message;
+            }
+        }
+
+        tripSelect.addEventListener('change', updateCargoCapacityInfo);
+
+        await updateCargoCapacityInfo();
 
         document
             .getElementById('cargoOperationForm')
@@ -2987,11 +3114,31 @@ async function saveCargoOperation(event) {
     const form = event.target;
     const formData = new FormData(form);
 
+    const enteredWeight = Number(formData.get('totalWeight'));
+
+    const totalWeightTons =
+        formData.get('weightUnit') === 'kg'
+            ? enteredWeight / 1000
+            : enteredWeight;
+
+    const selectedUnit = formData.get('unit');
+
+    const unit =
+        selectedUnit === 'другое'
+            ? formData.get('customUnit').trim()
+            : selectedUnit;
+
+    if (!unit) {
+        alert('Укажите единицу учёта груза.');
+        return;
+    }
+
     const operation = {
         tripId: Number(formData.get('tripId')),
         cargoName: formData.get('cargoName').trim(),
         quantity: Number(formData.get('quantity')),
-        unit: formData.get('unit').trim(),
+        unit,
+        totalWeightTons,
         operationType: Number(formData.get('operationType')),
     };
 

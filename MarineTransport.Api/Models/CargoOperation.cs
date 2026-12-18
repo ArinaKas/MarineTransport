@@ -14,6 +14,8 @@ public class CargoOperation
 
     public decimal Quantity { get; set; }
 
+    public decimal TotalWeightTons { get; set; }
+
     public string Unit { get; set; } = string.Empty;
 
     public CargoOperationType OperationType { get; set; }
