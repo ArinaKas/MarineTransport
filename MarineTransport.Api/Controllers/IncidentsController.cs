@@ -50,6 +50,9 @@ public class IncidentsController : ControllerBase
                 i.Description,
                 i.DateTime,
                 i.Status,
+                i.CaptainResolutionDescription,
+                i.CaptainResolutionReportedAt,
+                i.CaptainResolutionReportedById,
                 i.ResolutionDescription
             })
             .ToListAsync();
@@ -72,6 +75,9 @@ public class IncidentsController : ControllerBase
                 i.Description,
                 i.DateTime,
                 i.Status,
+                i.CaptainResolutionDescription,
+                i.CaptainResolutionReportedAt,
+                i.CaptainResolutionReportedById,
                 i.ResolutionDescription
             })
             .FirstOrDefaultAsync();
@@ -100,6 +106,9 @@ public class IncidentsController : ControllerBase
             incident.Description,
             incident.DateTime,
             incident.Status,
+            incident.CaptainResolutionDescription,
+            incident.CaptainResolutionReportedAt,
+            incident.CaptainResolutionReportedById,
             incident.ResolutionDescription
         });
     }
@@ -179,6 +188,55 @@ public class IncidentsController : ControllerBase
             });
     }
 
+    // Капитан сообщает об устранении происшествия
+    [HttpPut("{id:int}/report-resolution")]
+    [Authorize]
+    public async Task<IActionResult> ReportResolution(
+        int id,
+        ReportIncidentResolutionDto dto)
+    {
+        if (!User.IsInRole(nameof(UserRole.Captain)))
+            return Forbid();
+
+        if (string.IsNullOrWhiteSpace(dto.Description))
+            return BadRequest(new
+            {
+                message = "Опишите, как экипаж устранил проблему."
+            });
+
+        var incident = await _context.Incidents
+            .Include(i => i.Trip)
+            .FirstOrDefaultAsync(i => i.Id == id);
+
+        if (incident == null)
+            return NotFound(new { message = "Происшествие не найдено." });
+
+        if (incident.Trip.CaptainId != GetCurrentUserId())
+            return Forbid();
+
+        if (incident.Status != IncidentStatus.Open)
+            return BadRequest(new
+            {
+                message = "Сообщить об устранении можно только для открытого происшествия."
+            });
+
+        incident.CaptainResolutionDescription = dto.Description.Trim();
+        incident.CaptainResolutionReportedAt = DateTime.UtcNow;
+        incident.CaptainResolutionReportedById = GetCurrentUserId();
+        incident.Status = IncidentStatus.PendingConfirmation;
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            message = "Сообщение об устранении происшествия передано диспетчеру.",
+            incident.Id,
+            incident.Status,
+            incident.CaptainResolutionDescription,
+            incident.CaptainResolutionReportedAt
+        });
+    }
+
     [HttpPut("{id:int}/resolve")]
     [Authorize(Policy = "DispatcherOnly")]
     public async Task<IActionResult> Resolve(
@@ -201,6 +259,12 @@ public class IncidentsController : ControllerBase
             return BadRequest(new
             {
                 message = "Это происшествие уже закрыто."
+            });
+
+        if (incident.Status != IncidentStatus.PendingConfirmation)
+            return BadRequest(new
+            {
+                message = "Нельзя закрыть происшествие, пока капитан не сообщит об устранении проблемы."
             });
 
         incident.Status = IncidentStatus.Resolved;

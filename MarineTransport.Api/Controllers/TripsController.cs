@@ -429,9 +429,11 @@ public class TripsController : ControllerBase
         if (trip.CaptainId != GetCurrentUserId())
             return Forbid();
 
-        if (trip.Status != TripStatus.Ready &&
-            trip.Status != TripStatus.Delayed)
-            return BadRequest(new { message = "Рейс не готов к отправлению." });
+        if (trip.Status != TripStatus.Ready)
+            return BadRequest(new
+            {
+                message = "Рейс не готов к отправлению. Для задержанного рейса сначала необходимо устранить причину задержки."
+            });
 
         var alreadyDeparted = await _context.MovementRegistrations
             .AnyAsync(m => m.TripId == id &&
@@ -533,31 +535,61 @@ public class TripsController : ControllerBase
     // Регистрация задержки
     [HttpPost("{id:int}/delay")]
     [Authorize]
-    public async Task<IActionResult> DelayTrip(int id)
+    public async Task<IActionResult> DelayTrip(int id, DelayTripDto dto)
     {
-        var trip = await _context.Trips.FindAsync(id);
+        var trip = await _context.Trips
+            .FirstOrDefaultAsync(t => t.Id == id);
 
         if (trip == null)
             return NotFound(new { message = "Рейс не найден." });
 
-        if (User.IsInRole("Captain") &&
-            trip.CaptainId != GetCurrentUserId())
+        if (User.IsInRole(nameof(UserRole.Captain)))
+        {
+            if (trip.CaptainId != GetCurrentUserId())
+                return Forbid();
+        }
+        else if (!User.IsInRole(nameof(UserRole.Dispatcher)))
+        {
             return Forbid();
-
-        if (!User.IsInRole("Captain") &&
-            !User.IsInRole("Dispatcher"))
-            return Forbid();
+        }
 
         if (trip.Status != TripStatus.Ready &&
             trip.Status != TripStatus.InProgress)
-            return BadRequest(new { message = "Нельзя задержать рейс в текущем статусе." });
+        {
+            return BadRequest(new
+            {
+                message = "Задержать можно только подготовленный или выполняющийся рейс."
+            });
+        }
 
+        // Переводим рейс в статус задержанного.
         trip.Status = TripStatus.Delayed;
+
+        // Автоматически регистрируем происшествие.
+        var incident = new Incident
+        {
+            TripId = trip.Id,
+            Type = IncidentType.Delay,
+            Description = string.IsNullOrWhiteSpace(dto.Comment)
+                ? "Причина задержки не указана."
+                : dto.Comment.Trim(),
+            DateTime = DateTime.UtcNow,
+            Status = IncidentStatus.Open
+        };
+
+        _context.Incidents.Add(incident);
 
         await _context.SaveChangesAsync();
 
-        return Ok(new { message = "Рейс отмечен как задержанный." });
+        return Ok(new
+        {
+            message = "Рейс отмечен как задержанный. Происшествие зарегистрировано.",
+            tripId = trip.Id,
+            incidentId = incident.Id,
+            status = trip.Status.ToString()
+        });
     }
+    
 
     // Отмена рейса
     [HttpPost("{id:int}/cancel")]

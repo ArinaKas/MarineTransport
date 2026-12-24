@@ -110,6 +110,16 @@ namespace MarineTransport.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("CaptainResolutionDescription")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("CaptainResolutionReportedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("CaptainResolutionReportedById")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("TEXT");
 
