@@ -2114,10 +2114,12 @@ function renderTrips(trips) {
 
 
                                 ${
-                                    ['Planned', 'Loading'].includes(trip.status)
+                                    ['Planned', 'Loading'].includes(
+                                        trip.status,
+                                    ) && !trip.captainLogin
                                         ? `<button onclick="assignTripCaptain(${trip.id})">
-                                        Назначить капитана
-                                    </button>`
+                                            Назначить капитана
+                                        </button>`
                                         : ''
                                 }
 
@@ -3368,7 +3370,8 @@ const incidentTypes = {
 
 const incidentStatuses = {
     Open: 'Открыто',
-    Resolved: 'Устранено',
+    PendingConfirmation: 'Ожидает подтверждения',
+    Resolved: 'Закрыто',
 };
 
 function isDispatcher() {
@@ -3397,13 +3400,11 @@ function renderIncidents(incidents) {
         <div class="section-heading">
             <div>
                 <h2>Происшествия</h2>
-                <p>
-                    Учёт происшествий и контроль их устранения.
-                </p>
+                <p>Учёт происшествий и контроль их устранения.</p>
             </div>
 
-            <button class="primary-button"
-                onclick="showIncidentForm()">
+            <button type="button" class="primary-button"
+                id="addIncidentButton">
                 + Зарегистрировать происшествие
             </button>
         </div>
@@ -3413,14 +3414,13 @@ function renderIncidents(incidents) {
                 <thead>
                     <tr>
                         <th>Рейс</th>
-                        <th>Тип происшествия</th>
+                        <th>Тип</th>
                         <th>Описание</th>
-                        <th>Дата и время</th>
+                        <th>Дата</th>
                         <th>Статус</th>
-                        ${dispatcher ? '<th>Действия</th>' : ''}
+                        <th>Действия</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     ${
                         incidents.length
@@ -3429,18 +3429,12 @@ function renderIncidents(incidents) {
                                       (incident) => `
                                 <tr>
                                     <td>${escapeHtml(incident.tripNumber)}</td>
-
-                                    <td>
-                                        ${
-                                            incidentTypes[incident.type] ??
-                                            escapeHtml(incident.type)
-                                        }
-                                    </td>
-
+                                    <td>${
+                                        incidentTypes[incident.type] ??
+                                        escapeHtml(incident.type)
+                                    }</td>
                                     <td>${escapeHtml(incident.description)}</td>
-
                                     <td>${formatTripDate(incident.dateTime)}</td>
-
                                     <td>
                                         <span class="status-badge">
                                             ${
@@ -3450,36 +3444,55 @@ function renderIncidents(incidents) {
                                             }
                                         </span>
                                     </td>
+                                    <td>
+                                        ${
+                                            dispatcher &&
+                                            [
+                                                'PendingConfirmation',
+                                                2,
+                                                '2',
+                                            ].includes(incident.status)
+                                                ? `<button class="primary-button"
+                                                    onclick="resolveIncident(${incident.id})">
+                                                    Подтвердить устранение
+                                                   </button>`
+                                                : !dispatcher &&
+                                                    ['Open', 0, '0'].includes(
+                                                        incident.status,
+                                                    )
+                                                  ? `<button class="secondary-button"
+                                                        onclick="reportIncidentResolution(${incident.id})">
+                                                        Сообщить об устранении
+                                                       </button>`
+                                                  : '—'
+                                        }
+                                    </td>
+                                </tr>
 
-                                    ${
-                                        dispatcher
-                                            ? `
-                                                <td>
+                                ${
+                                    incident.captainResolutionDescription
+                                        ? `
+                                            <tr>
+                                                <td colspan="6">
+                                                    <strong>Сообщение капитана:</strong>
+                                                    ${escapeHtml(incident.captainResolutionDescription)}
                                                     ${
-                                                        incident.status ===
-                                                            'Open' ||
-                                                        incident.status === 0
-                                                            ? `
-                                                                <button
-                                                                    class="secondary-button"
-                                                                    onclick="resolveIncident(${incident.id})">
-                                                                    Устранить
-                                                                </button>
-                                                            `
-                                                            : '—'
+                                                        incident.captainResolutionReportedAt
+                                                            ? `<p>Передано: ${formatTripDate(incident.captainResolutionReportedAt)}</p>`
+                                                            : ''
                                                     }
                                                 </td>
-                                            `
-                                            : ''
-                                    }
-                                </tr>
+                                            </tr>
+                                        `
+                                        : ''
+                                }
 
                                 ${
                                     incident.resolutionDescription
                                         ? `
                                             <tr>
-                                                <td colspan="${dispatcher ? 6 : 5}">
-                                                    <strong>Результат устранения:</strong>
+                                                <td colspan="6">
+                                                    <strong>Подтверждение диспетчера:</strong>
                                                     ${escapeHtml(incident.resolutionDescription)}
                                                 </td>
                                             </tr>
@@ -3491,8 +3504,7 @@ function renderIncidents(incidents) {
                                   .join('')
                             : `
                                 <tr>
-                                    <td colspan="${dispatcher ? 6 : 5}"
-                                        class="empty-state">
+                                    <td colspan="6" class="empty-state">
                                         Зарегистрированных происшествий пока нет.
                                     </td>
                                 </tr>
@@ -3502,6 +3514,34 @@ function renderIncidents(incidents) {
             </table>
         </div>
     `;
+    document
+        .getElementById('addIncidentButton')
+        .addEventListener('click', showIncidentForm);
+}
+
+async function reportIncidentResolution(id) {
+    const description = prompt('Опишите, как экипаж устранил проблему:');
+
+    if (description === null) return;
+
+    if (!description.trim()) {
+        alert('Необходимо описать результат работы экипажа.');
+        return;
+    }
+
+    try {
+        await apiRequest(`/api/incidents/${id}/report-resolution`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                description: description.trim(),
+            }),
+        });
+
+        alert('Сообщение передано диспетчеру.');
+        await loadIncidents();
+    } catch (error) {
+        alert('Не удалось отправить сообщение: ' + error.message);
+    }
 }
 
 async function showIncidentForm() {
@@ -3614,15 +3654,13 @@ async function saveIncident(event) {
 
 async function resolveIncident(id) {
     const resolutionDescription = prompt(
-        'Опишите, как было устранено происшествие:',
+        'Подтвердите устранение происшествия. ' + 'Укажите результат проверки:',
     );
 
-    if (resolutionDescription === null) {
-        return;
-    }
+    if (resolutionDescription === null) return;
 
     if (!resolutionDescription.trim()) {
-        alert('Необходимо указать результат устранения.');
+        alert('Необходимо указать результат проверки.');
         return;
     }
 
@@ -3634,7 +3672,7 @@ async function resolveIncident(id) {
             }),
         });
 
-        alert('Происшествие отмечено как устранённое.');
+        alert('Происшествие подтверждено и закрыто.');
         await loadIncidents();
     } catch (error) {
         alert('Не удалось закрыть происшествие: ' + error.message);
